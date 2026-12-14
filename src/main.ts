@@ -22,9 +22,9 @@ import log from "longshot/log";
 import settings, { changed } from "longshot/settings";
 import { hideGameHud, notify, project } from "longshot/ui";
 import { FILTERS, padChord, showHelp } from "./hud.tsx";
-import { cancelCapture, capture, stepCapture } from "./capture.ts";
+import { cancelCapture, capture, captureLive, startCapture, stepCapture } from "./capture.ts";
 import { openMenu } from "./menu.tsx";
-import { applyLook, boneNames, linkActor, partNames, releaseLook, resetLook as resetBody, setTurn, turnOf, want, wantsAnything } from "./link.ts";
+import { POSES, applyLook, applyPreset, boneNames, poseNow, linkActor, partNames, releaseLook, resetLook as resetBody, setTurn, turnOf, want, wantsAnything } from "./link.ts";
 import type { Turn } from "./link.ts";
 import { tr } from "./lang.ts";
 import { loaded, placeOverlays, preloadOverlays, screenVirtual, syncOverlays } from "./overlay.ts";
@@ -39,6 +39,7 @@ const DEAD = 0.12;         // zona muerta de los sticks
 const QUIET = 10;          // cuadros sin hacer caso a los botones al entrar o al cerrar el menú
 const MESSAGE = 240;
 const PULSE = 8;           // cuadros que se suelta la pausa para escribir lo de Link y los actores (con el mundo detenido)
+const CAPTURE_FRAMES = 600;  // cuadros que se espera un botón al elegirlo en el menú (10 s)
 const SETTLE = 12;         // cuadros sin cambios (un slider que se arrastra) antes de soltar la pausa para escribir
 
 // El color de cada luz (lineal): cálida, blanca, fría, roja, naranja, verde, azul, morada, rosa
@@ -103,6 +104,7 @@ interface PhotoMode {
   quiet: number;
   shot: { wait: number; taking: boolean } | null;
   pulse: number;           // cuadros de una pausa soltada para que los actores tomen lo de ocultar
+  reopen: number;          // cuadros que faltan para volver a abrir el menú después de elegir un botón
   dirty: number;           // cuadros que faltan para soltar la pausa por un cambio en espera (0: ninguno)
   guard: Pause | null;     // lo que detiene a los actores cercanos mientras la pausa del juego está suelta
   hidden: Map<string, Actor>;
@@ -140,7 +142,7 @@ let padExitAt = -1;        // el cuadro en que se salió con la combinación (pa
 let hudHeld = false;
 let hideHeld = false;     // el botón de ocultar interfaz ya estaba apretado (para minimizar el menú)
 
-const ready = (s: PhotoMode) => on === s && !s.menu && s.quiet <= 0;
+const ready = (s: PhotoMode) => on === s && !s.menu && s.quiet <= 0 && !capture.id;   // capture: se está eligiendo un botón
 const say = (s: PhotoMode, text: string) => { s.last = text; s.lastAt = ticks; };
 
 /** Una acción de un solo botón que también es parte de una combinación (Menos, RS, LS): cuenta al soltarla, y solo
@@ -549,7 +551,7 @@ function enter() {
     eye: { ...p }, anchor: { ...t },
     yaw: Math.atan2(dx, dz), pitch: -Math.atan2(dy, Math.hypot(dx, dz)),
     fov, startFov: fov, roll: 0,
-    help: null, uiHidden: false, minimized: false, menu: null, menuDead: null, quiet: QUIET, shot: null, pulse: 0, dirty: 0, guard: null,
+    help: null, uiHidden: false, minimized: false, menu: null, menuDead: null, quiet: QUIET, shot: null, pulse: 0, dirty: 0, guard: null, reopen: 0,
     hidden: new Map(), step: 0, orbit: null, clamp: null, rayBusy: false, last: "", lastAt: 0,
   };
   if (settings.get("pause_world") !== false)
@@ -644,9 +646,13 @@ function toggleMenu(s: PhotoMode) {
     faces: faceList,
     face: () => face,
     setFace: (name: string) => { face = name; refreshActors(s); },
+    bindPad: (id: string) => bindPad(s, id),
     parts: partNames,
     partHidden: (name: string) => want.parts.has(name),
     setPart: (name: string, hide: boolean) => { if (hide) want.parts.add(name); else want.parts.delete(name); refreshActors(s); },
+    poses: () => POSES.map((p) => p.name),
+    pose: poseNow,
+    setPose: (i: number) => { applyPreset(i); refreshActors(s); },
     bones: boneNames,
     turn: turnOf,
     setTurn: (bone: string, turn: Turn) => { setTurn(bone, turn); refreshActors(s, SETTLE); },
@@ -658,6 +664,23 @@ function toggleMenu(s: PhotoMode) {
     onClose: () => menuClosed(s),
   });
   s.menu = handle;
+}
+
+/** Elegir el botón (o la combinación) de una acción: el menú se esconde, se espera lo que aprietes y al soltarlo se guarda;
+ *  el menú vuelve solo. Mientras tanto ninguna acción del modo hace caso (ver `ready`). */
+function bindPad(s: PhotoMode, id: string) {
+  closeMenu(s);
+  startCapture(id, (chord: string) => {
+    const cur = settings.get(id) as { key?: string | null } | string | null;
+    const key = cur && typeof cur === "object" ? cur.key ?? null : null;
+    try {
+      settings.set(id, { key, pad: padChord(chord) } as never);
+      say(s, `${tr("Listo")}: ${chord.split("+").join(" + ")}`);
+    } catch (err) {
+      log.warn("photo mode: no se pudo guardar el botón:", String(err));
+    }
+    s.reopen = 8;
+  });
 }
 
 function overlayWant() {
@@ -780,6 +803,8 @@ function collide(s: PhotoMode) {
 // ---------------------------------------------------------------- los botones
 
 photo.pressed.on(() => {
+  if (capture.id)
+    return;                // se está eligiendo un botón: no abre ni cierra el modo
   chordAt = ticks;
   if (!on && ticks === padExitAt)
     return;                // es la misma combinación con la que se acaba de salir en update
@@ -942,7 +967,7 @@ update.on((f) => {
   }
   // Las combinaciones dentro del modo se leen del pad crudo (ver chordHeld)
   const exitNow = chordHeld("photo", "dpadDown+rs");
-  if (exitNow && !exitHeld && s.quiet <= 0 && !s.menu) {
+  if (exitNow && !exitHeld && s.quiet <= 0 && !s.menu && !capture.id) {
     chordAt = padExitAt = ticks;
     exitHeld = true;
     leave(s);
@@ -950,11 +975,20 @@ update.on((f) => {
   }
   exitHeld = exitNow;
   if (capture.id) {
-    if (s.menu)
-      stepCapture(pad.state().buttons as unknown as Record<string, boolean>);
-    else
-      cancelCapture();   // el menú se cerró a medias
+    // Elegir un botón: el menú se esconde (sus botones no deben leerse) y el pad crudo dice qué se aprieta.
+    stepCapture(pad.state().buttons as unknown as Record<string, boolean>);
+    if (capture.id) {
+      const live = captureLive();
+      say(s, `${tr("Aprieta el botón…")} ${live}`.trim() + ` (${Math.ceil((CAPTURE_FRAMES - capture.frames) / 60)} s)`);
+      if (capture.frames > CAPTURE_FRAMES) {
+        cancelCapture();
+        s.reopen = 8;
+        say(s, tr("Sin cambios"));
+      }
+    }
   }
+  if (s.reopen > 0 && !capture.id && --s.reopen === 0)
+    toggleMenu(s);
   const hudNow = chordHeld("hud_toggle", "zl+rs");
   if (hudNow && !hudHeld && s.quiet <= 0 && !s.menu) {
     chordAt = ticks;

@@ -101,6 +101,8 @@ export default {
     game.input.setPad({ buttons: { ls: false } });
     await game.frames(3);
     assert.equal((game.setting("shot") as { pad?: string }).pad, "ls", "quedó L3: " + JSON.stringify(game.setting("shot")));
+    await game.frames(20);
+    assert.equal(game.ui.findAll({ kind: "Tabs" }).length, 1, "el menú volvió solo");
     await tap(game, "y");   // cierra el menú
     await game.frames(12);
     const before = game.logs.filter((l) => /^photo mode: guardada/.test(l.text)).length;
@@ -108,6 +110,47 @@ export default {
     await game.frames(3);
     const after = game.logs.filter((l) => /^photo mode: guardada/.test(l.text)).length;
     assert.ok(after > before, "L3 toma la foto: " + JSON.stringify(game.setting("shot")));
+  },
+  "al elegir un botón, los de otras acciones y las combinaciones no hacen nada, y se puede elegir cualquiera": async (game, assert) => {
+    await enter(game);
+    await openTab(game, 5);
+    const pick = async (id: string, buttons: string[]) => {
+      game.ui.activate(game.ui.findAll({ focusKey: `pad:${id}` })[0]!.id);
+      await game.frames(3);
+      game.input.setPad({ buttons: Object.fromEntries(buttons.map((b) => [b, true])) });
+      await game.frames(3);
+      game.input.setPad({ buttons: Object.fromEntries(buttons.map((b) => [b, false])) });
+      await game.frames(30);   // el menú vuelve solo
+    };
+    // el mismo botón del menú (Cuadrado) y la combinación de entrar / salir: ni cierran el menú ni salen del modo
+    await pick("compare", ["y"]);
+    assert.equal(view(game).overridden, true, "seguimos en el modo foto");
+    assert.equal((game.setting("compare") as { pad?: string }).pad, "y", "quedó Y: " + JSON.stringify(game.setting("compare")));
+    await pick("hide_link", ["dpadDown", "rs"]);
+    assert.equal(view(game).overridden, true, "la combinación de entrar / salir no sacó del modo");
+    assert.ok(/dpaddown\+rs/i.test(String((game.setting("hide_link") as { pad?: string }).pad)), "quedó la combinación: " + JSON.stringify(game.setting("hide_link")));
+    assert.equal(game.ui.findAll({ kind: "Tabs" }).length, 1, "el menú volvió");
+  },
+  "una pose por defecto gira el hueso de la cabeza y 'La del juego' la quita": async (game, assert) => {
+    await enter(game);
+    await tap(game, "y");
+    await settle(game);
+    game.ui.change(game.ui.findAll({ kind: "Tabs" })[0]!.id, 3);
+    await settle(game);
+    const choices = game.ui.findAll({ kind: "Choice" });
+    const pose = choices.find((c) => /Mirar a la izquierda/.test(JSON.stringify(c)));
+    assert.ok(pose, "hay una lista de poses: " + JSON.stringify(choices).slice(0, 400));
+    game.ui.change(pose!.id, 1);   // Mirar a la izquierda: la cabeza gira
+    for (let i = 0; i < 50; i++)
+      await game.frames(1);
+    const head = game.bones("Player").bones["Head"]?.rotation;
+    assert.ok(head && Math.abs(head.yaw) > 10, `la cabeza giró (${JSON.stringify(head)})`);
+    assert.equal(game.paused, true, "el mundo sigue pausado");
+    game.ui.change(pose!.id, 0);   // La del juego
+    for (let i = 0; i < 50; i++)
+      await game.frames(1);
+    const back = game.bones("Player").bones["Head"]?.rotation;
+    assert.ok(!back || Math.abs(back.yaw) < 1, `la cabeza volvió (${JSON.stringify(back)})`);
   },
   "F6 toma la cámara, pausa, oculta el HUD y le quita el control a Link": async (game, assert) => {
     await enter(game);

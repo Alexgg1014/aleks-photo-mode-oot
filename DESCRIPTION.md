@@ -6,7 +6,7 @@ A photo mode for Longshot. It freezes the game and gives you a free or orbit cam
 - **Filters and colour:** 22 filters, exposure, contrast, gamma, saturation, temperature, tint, highlights, shadows, split toning, colour isolation, vignette, grain and sharpen.
 - **Lens:** depth of field with an f-stop aperture, fog, chromatic aberration, distortion / fisheye, bloom, flare, drops, tilt-shift and motion blur.
 - **Lights (new in 0.5.0):** two fake lights placed with the scene's depth (the game has no lights a mod can place), plus a "darken the scene" slider.
-- **Link:** hide him, his parts (cap, shield...) or the characters, and change his expression and pose (experimental).
+- **Link:** hide him, his parts (cap, shield...) or the characters, and change his expression and pose (a list of preset poses, plus per-bone sliders; experimental).
 - **Framing:** cinema aspect ratios, grids, PNG frames and logos (put your own in the `frames` and `logos` folders).
 - **My looks:** five slots to save your whole style; hold a button to compare before / after.
 - **Photos:** PNG screenshots without the interface.

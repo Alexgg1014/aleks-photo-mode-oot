@@ -52,6 +52,30 @@ export function boneNames(): string[] {
   }
 }
 
+/** Poses por defecto: giros de la cabeza (`head`) y el torso (`spine`) encima de su animación. Los ejes son los del hueso,
+ *  así que no están probados en el juego: la pose avanzada del menú sirve para ajustarlas. */
+export const POSES: { name: string; bones: Record<string, Turn> }[] = [
+  { name: "La del juego", bones: {} },
+  { name: "Mirar a la izquierda", bones: { head: { yaw: -35, pitch: 0, roll: 0 } } },
+  { name: "Mirar a la derecha", bones: { head: { yaw: 35, pitch: 0, roll: 0 } } },
+  { name: "Mirar arriba", bones: { head: { yaw: 0, pitch: 22, roll: 0 } } },
+  { name: "Mirar abajo", bones: { head: { yaw: 0, pitch: -22, roll: 0 } } },
+  { name: "Cabeza ladeada", bones: { head: { yaw: 0, pitch: 0, roll: 15 } } },
+  { name: "Orgulloso", bones: { spine: { yaw: 0, pitch: 8, roll: 0 }, head: { yaw: 0, pitch: 12, roll: 0 } } },
+  { name: "Tímido", bones: { spine: { yaw: 0, pitch: -12, roll: 0 }, head: { yaw: 0, pitch: -20, roll: 10 } } },
+  { name: "Curioso", bones: { spine: { yaw: -8, pitch: 0, roll: 0 }, head: { yaw: 25, pitch: 0, roll: 12 } } },
+];
+let pickedPose = 0;
+export const poseNow = () => pickedPose;
+
+/** Pone una pose por defecto: sus giros reemplazan a los que había. */
+export function applyPreset(index: number) {
+  pickedPose = Math.max(0, Math.min(POSES.length - 1, index));
+  want.bones.clear();
+  for (const [bone, turn] of Object.entries(POSES[pickedPose]!.bones))
+    want.bones.set(bone, { ...turn });
+}
+
 export function turnOf(bone: string): Turn {
   return want.bones.get(bone) ?? { yaw: 0, pitch: 0, roll: 0 };
 }
@@ -135,4 +159,5 @@ export function releaseLook() {
 export function resetLook() {
   want.parts.clear();
   want.bones.clear();
+  pickedPose = 0;
 }

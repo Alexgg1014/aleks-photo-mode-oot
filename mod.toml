@@ -5,7 +5,7 @@
 id = "aleks/photo-mode"
 name = "Alek's Photo Mode"
 author = "Alexgg1014"
-version = "0.5.0"
+version = "0.5.1"
 license = "GPL-3.0-or-later"
 api = "0.1"
 runtime = "js"

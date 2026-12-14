@@ -10,7 +10,7 @@ import { LOOK_DEFAULTS } from "./defaults.ts";
 import settings from "longshot/settings";
 import { pretty } from "./overlay.ts";
 import { padChord } from "./hud.tsx";
-import { cancelCapture, chordLabel, startCapture } from "./capture.ts";
+import { chordLabel } from "./capture.ts";
 import type { Turn } from "./link.ts";
 import { SLOTS, clearLook, loadLook, saveLook, saved, summary } from "./looks.ts";
 
@@ -20,12 +20,16 @@ export interface MenuCtx {
   leave(): void;
   resetCamera(): void;
   step(): void;
+  bindPad(id: string): void;
   faces(): string[];
   face(): string;
   setFace(name: string): void;
   parts(): string[];
   partHidden(name: string): boolean;
   setPart(name: string, hide: boolean): void;
+  poses(): string[];
+  pose(): number;
+  setPose(i: number): void;
   bones(): string[];
   turn(bone: string): Turn;
   setTurn(bone: string, turn: Turn): void;
@@ -83,7 +87,6 @@ function Row(props: { id: string; en: boolean }) {
   const spec = settingSpec(props.id);
   const [value, set] = useSetting(props.id as never) as unknown as [unknown, (v: unknown) => void];
   const [draft, setDraft] = useState<string | null>(null);
-  const [listening, setListening] = useState(false);
   if (!spec)
     return null;
   const label = tr(spec.label), help = spec.help ? tr(spec.help) : undefined;
@@ -118,18 +121,10 @@ function Row(props: { id: string; en: boolean }) {
           <Line label={tr("Control")}>
             <Box style={s.slotButtons}>
               <Button style={s.padButton} variant="secondary" focusKey={`pad:${props.id}`}
-                help={tr("Elige la fila, aprieta el botón (o los dos de una combinación) y suéltalos.")}
-                onPress={() => {
-                  if (listening)
-                    return;   // el mismo botón que se está poniendo
-                  setListening(true);
-                  startCapture(props.id, (chord: string) => {
-                    setListening(false);
-                    set({ key: kept ? kept.key : null, pad: padChord(chord) });
-                  });
-                }}>{listening ? tr("Aprieta el botón…") : button ? chordLabel(button) : tr("De fábrica")}</Button>
+                help={tr("Aprieta el botón (o los dos de una combinación) y suéltalos. El menú se esconde mientras esperas y vuelve solo.")}
+                onPress={() => current?.bindPad(props.id)}>{button ? chordLabel(button) : tr("De fábrica")}</Button>
               <Button style={s.slotButton} variant="secondary" disabled={!button}
-                onPress={() => { cancelCapture(); setListening(false); set({ key: kept ? kept.key : null, pad: null }); }}>{tr("Borrar")}</Button>
+                onPress={() => set({ key: kept ? kept.key : null, pad: null })}>{tr("Borrar")}</Button>
             </Box>
           </Line>
         </Box>
@@ -224,6 +219,13 @@ function BodyPick(props: { ctx: MenuCtx; en: boolean }) {
         <Note tone="muted" small>{tr("Esconde partes del modelo de Link (la gorra, el escudo...). Cada una es un material del modelo.")}</Note>
       </Section>
       <Section title={tr("Pose de Link")} collapsible={false}>
+        <Line label={tr("Pose")}>
+          <Choice label={tr("Pose")} help={tr("Poses por defecto: giran la cabeza y el torso encima de su animación. Experimental.")}
+            options={ctx.poses().map((n) => tr(n))} value={ctx.pose()} onChange={(i: number) => { ctx.setPose(i); redraw((n) => n + 1); }} />
+        </Line>
+        <Button variant="secondary" onPress={() => { ctx.resetBody(); redraw((n) => n + 1); }}>{tr("Reiniciar pose y partes")}</Button>
+      </Section>
+      <Section title={tr("Pose avanzada")} collapsible>
         {bones.length ? (
           <>
             <Line label={tr("Hueso")}>
@@ -234,9 +236,8 @@ function BodyPick(props: { ctx: MenuCtx; en: boolean }) {
             <Line label={tr("Giro de inclinación")}><Slider min={-90} max={90} step={5} value={turn.roll} onChange={change("roll")} /></Line>
           </>
         ) : <Note tone="muted" small>{tr("Los huesos todavía no se leen: abre y cierra el menú, o aprieta Actualizar.")}</Note>}
-        <Note tone="muted" small>{tr("Experimental: gira un hueso de Link encima de su animación (la cabeza, las manos...). Los ejes son los del hueso: pruébalos y ajusta.")}</Note>
+        <Note tone="muted" small>{tr("Gira cualquier hueso de Link, uno por uno, encima de su animación. Los ejes son los del hueso: pruébalos y ajusta.")}</Note>
         <Button variant="secondary" onPress={() => { setParts(ctx.parts()); setBones(ctx.bones()); }}>{tr("Actualizar listas")}</Button>
-        <Button variant="secondary" onPress={() => { ctx.resetBody(); redraw((n) => n + 1); }}>{tr("Reiniciar pose y partes")}</Button>
       </Section>
     </>
   );
@@ -344,6 +345,9 @@ function Menu(props: { ctx: MenuCtx }) {
 }
 
 /** Abre el menú con el foco (el juego y la cámara no reciben nada mientras está abierto). */
+let current: MenuCtx | null = null;   // el menú abierto: las filas de botones le piden elegir un botón
+
 export function openMenu(ctx: MenuCtx) {
+  current = ctx;
   return mount(<Menu ctx={ctx} />, { open: true, focus: true });
 }

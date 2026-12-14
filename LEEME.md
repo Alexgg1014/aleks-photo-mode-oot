@@ -1,4 +1,4 @@
-# Alek's Photo Mode para Longshot (Zelda: Ocarina of Time) v0.3.8
+# Alek's Photo Mode para Longshot (Zelda: Ocarina of Time) v0.5.1
 
 Pausa el juego y te da una cámara libre con un **menú de opciones con pestañas**, como el de Longshot: filtros,
 lente, profundidad de campo con apertura f/, ambiente, marcos (también tus PNG), logos, formatos de cine, cuadrículas,
@@ -6,8 +6,7 @@ cámara libre u órbita, ocultar a Link y a los personajes, su cara, avanzar cua
 
 ## Necesitas Longshot **nightly**
 
-La API de mods con scripts llegó después de v3.2.0. En la estable el mod no aparece. Desde la v0.3.7 necesita la **nightly 1077 o más nueva** (probado en la 1100) (Longshot movió partes del kit de UI; en una nightly vieja
-sale "Could not find export").
+Desde la v0.4.0 necesita la **nightly 1301 o más nueva** (ahí se probó).
 
 ## Instalar o actualizar
 
@@ -17,19 +16,20 @@ actores (la cara de Link) y dibujar en el mundo (los marcos PNG y el logo).
 
 ## Botones
 
-Todos se cambian en el menú, pestaña **Controles**, o en F1 → Mods. La ayuda en pantalla muestra el icono de tu
+Todos se cambian en el menú, pestaña **Ajustes**: cada acción tiene una fila para la tecla y otra para el botón del control (un solo botón; al borrarlo regresa el de fábrica, también las combinaciones). F1 → Mods solo cambia teclas. La ayuda en pantalla muestra el icono de tu
 control (DualSense, Xbox o Switch) o la tecla.
 
 | Qué | DualSense | Xbox | Switch | Teclado |
 |---|---|---|---|---|
-| **Abrir / cerrar el modo** | L3 + R3 | LS + RS | clic izq. + clic der. | F6 |
+| **Abrir / cerrar el modo** | Cruceta ↓ + R3 | Cruceta ↓ + RS | Cruceta ↓ + clic der. | F6 |
 | **Tomar foto** | Círculo | B | A | P |
-| **Menú de opciones** | Triángulo | Y | X | O |
+| **Menú de opciones** | Cuadrado | X | Y | O |
 | **Salir** | Cruz | A | B | B |
-| Ocultar la interfaz | Cuadrado | X | Y | H |
+| Ocultar la interfaz | Triángulo | Y | X | H |
 | Ocultar a Link | L3 | LS | clic izq. | G |
 | Siguiente filtro | R3 | RS | clic der. | N |
-| DoF sí / no | L2 + R2 | LT + RT | ZL + ZR | V |
+| DoF sí / no | (menú) | (menú) | (menú) | V |
+| Comparar antes / después (mantén) | (se pone en Ajustes) | (se pone en Ajustes) | (se pone en Ajustes) | C |
 | Reiniciar zoom y roll | menú → Cámara | menú → Cámara | menú → Cámara | menú → Cámara |
 | Mover / mirar | Sticks | Sticks | Sticks | WASD / flechas, IJKL, mouse |
 | Subir / bajar | R2 / L2 | RT / LT | ZR / ZL | F / Z |
@@ -37,7 +37,10 @@ control (DualSense, Xbox o Switch) o la tecla.
 | Zoom / roll | Cruceta ↑↓ / ←→ | Cruceta | Cruceta | 2, 4 / 1, 3 |
 
 Ya no se usan Create ni Options: el juego los usa para el mapa y el menú aunque el modo esté abierto. Mientras
-aprietas L3 + R3, el juego no ve esos botones.
+aprietas la combinación, el juego no ve esos botones. **L3 + R3 ya no abre el modo foto:** las nightly nuevas lo usan para
+su ventana de Progreso, por eso ahora se entra con **Cruceta ↓ + R3**.
+
+**Desde la pausa:** en la página System hay un botón **Modo foto** (acepta el permiso nuevo).
 
 **Jugando, fuera del modo foto:** L2 + R3 (LT + RS, ZL + clic der., o la tecla U) quita y regresa el HUD del juego
 (corazones, botones y minimapa).
@@ -46,35 +49,21 @@ aprietas L3 + R3, el juego no ve esos botones.
 
 Se abre con **Triángulo / Y / X**. **LB / RB** (L1 / R1) cambian de pestaña, la cruceta se mueve y cambia valores,
 **B** (Cruz) regresa a la cámara. Con el menú abierto la cámara se sigue moviendo: **stick derecho** mira y **ZR / ZL**
-(R2 / L2) avanzan y retroceden; la cruceta y el stick izquierdo son del menú. **Cuadrado** (ocultar interfaz) esconde
-el menú para ver la toma completa, y moverte (también el botón **Ocultar interfaz** de Básico); Cuadrado otra vez
+(R2 / L2) avanzan y retroceden; la cruceta y el stick izquierdo son del menú. **Triángulo** (ocultar interfaz) esconde
+el menú para ver la toma completa, y moverte (también el botón **Ocultar interfaz** de Básico); Triángulo otra vez
 lo regresa.
 
-- **Básico:** Tomar foto, regresar a la cámara, y lo más usado (filtro, fuerza, exposición, ambiente, DoF y apertura,
-  cuadrícula, formato, marco dibujado o PNG, ocultar a Link) y **Reiniciar efectos** (todo lo de la foto a como
-  viene; no toca la cámara ni los botones). **Idioma** del menú y la ayuda: Auto (el del juego), Español o
-  English. Salir del modo.
-- **Color:** 22 filtros (B/N, sepia, cálido, frío, vintage, noir, vívido, Polaroid, videocámara 90s, placa húmeda,
-  daguerrotipo, cine, desvaído, bleach bypass, VHS, atardecer pastel, infrarrojo, proceso cruzado, Technicolor,
-  **cómic** (tinta, colores planos y trama de puntos), pixel art) con su fuerza; exposición (±2 pasos), contraste, gamma, saturación, temperatura, tinte, altas
-  luces y sombras; split toning (azul y naranja, etc.); aislar un color (todo gris menos el rojo, por ejemplo); viñeta,
-  grano y nitidez.
-- **Lente:** distorsión y ojo de pez, aberración cromática, bloom y difusión, destello anamórfico, gotas en la lente,
-  tilt-shift (maqueta) con la altura de la franja, desenfoque radial y de movimiento con su ángulo.
-- **Enfoque:** profundidad de campo; enfoque al centro, en Link o manual en metros; **Ver enfoque** (verde enfocado,
-  rojo desenfocado; no sale en la foto); apertura de f/1.4 a f/16; el desenfoque máximo.
-- **Ambiente:** mañana, hora dorada, atardecer, noche, nublado, tormenta, con su fuerza; niebla; lluvia.
-- **Composición:** cuadrículas (tercios, 4×4, proporción áurea, diagonales, centro, zona segura, espiral áurea en 4
-  orientaciones), formatos (2.39:1, 1.85:1, 16:9, 3:2, 4:3, 1:1, 4:5, 9:16), marcos dibujados (Polaroid, bordes,
-  película de 35 mm, videocámara REC, postal, camafeo, esquinas de álbum, círculo de ojo de pez, del color que
-  elijas), **marco PNG** y **logo PNG** con su posición y tamaño.
-- **Escena:** ocultar a Link, a los personajes y a los enemigos; la **expresión de Link**; congelar o no el mundo y
-  **Avanzar un cuadro**; dejar el HUD del juego.
-- **Cámara:** libre u **órbita alrededor de Link**, **colisión** (no atraviesa paredes ni el suelo entre la cámara y
-  Link; con ella puesta, Congelar el mundo detiene a los personajes cercanos en vez de pausar el juego, porque la
-  colisión necesita que la física siga corriendo; el cielo y el agua sí se mueven), (stick der. gira, stick izq. acerca y aleja, ZR / ZL suben el
-  centro), velocidad, mouse, invertir Y, distancia máxima, reiniciar zoom y roll.
-- **Controles:** cambiar cualquier botón, y el idioma.
+- **Básico:** tomar foto, ocultar la interfaz, lo más usado (filtro, fuerza, exposición, formato, ocultar a Link,
+  marco PNG), **Mis looks** (5 espacios para guardar, cargar y borrar todo tu estilo: filtro, color, lente, enfoque,
+  ambiente, encuadre, marco y logo; valen en todas tus partidas), reiniciar efectos y regresar a la cámara.
+- **Color:** 22 filtros con su fuerza, exposición, contraste, gamma, saturación, temperatura, tinte, altas luces,
+  sombras, split toning, aislar un color, viñeta, grano y nitidez.
+- **Lente:** profundidad de campo (enfoque al centro, en Link o manual; apertura f/1.4 a f/16) y efectos de lente
+  (ojo de pez, aberración, bloom, destello, gotas, tilt-shift, desenfoques).
+- **Escena:** ocultar a Link, personajes y enemigos; la cara de Link; congelar el mundo y avanzar un cuadro; dejar el
+  HUD del juego; ambiente (mañana, atardecer, noche...), niebla y lluvia.
+- **Marco:** cuadrículas, formatos, marcos dibujados, marco PNG y logo PNG.
+- **Ajustes:** idioma, cámara (libre u órbita, colisión, velocidad), todos los botones y salir.
 
 ## Tus marcos y logos
 
@@ -100,7 +89,9 @@ el formato y el marco sí.
 
 - **Hora y clima reales:** la API de mods no los cambia. El **Ambiente** es un filtro que los imita. Para la hora de
   verdad: F1 → Debug → **Set time**, antes de entrar al modo.
-- **Del Photo Mode SA no se pudo:** luces puestas a mano, cámara lenta / velocidad del tiempo y el visor de fotos
+- **Luces:** la API no tiene luces reales. Las dos luces del menú (Escena → Luces) son **falsas**: se calculan con la
+  profundidad de la escena, como un efecto de pantalla. Experimental.
+- **Del Photo Mode SA no se pudo:** luces reales, cámara lenta / velocidad del tiempo y el visor de fotos
   dentro del juego: la API de mods no los tiene.
 - **Marcos PNG y logo:** cargar una imagen tarda unos 20 ms y Longshot detiene un mod que tarda más de 5 ms en un
   cuadro. Por eso el mod carga **todos** los PNG al arrancar (ahí tiene 1 segundo) y luego solo los muestra o los
@@ -109,10 +100,12 @@ el formato y el marco sí.
   un PNG). El mod mide tu pantalla y usa la versión del marco con la forma más parecida (ver "Marcos para otras
   pantallas").
   Con roll la imagen podría no girar igual que la cámara: no se ha probado en el juego.
+- **Cuerpo de Link (partes y pose):** experimental (Preview en la API). Los ejes de cada hueso son los del hueso: prueba y
+  ajusta. Si tu build no los da, el menú lo dice.
 - **Expresión de Link:** experimental (la API la marca "Preview"). Si tu build no da la lista de caras, el menú lo
   dice.
 - **Ocultar a Link y personajes, cambiar la cara, Avanzar un cuadro:** el juego lo aplica cuando el actor se
-  actualiza, así que el mod suelta la pausa un instante. Algún evento del juego puede volver a mostrarlos.
+  actualiza, así que el mod suelta la pausa unos cuadros, con los actores cercanos y Link congelados para que la escena no avance. Algún evento del juego puede volver a mostrarlos.
 - **DoF y niebla:** el DoF de verdad usa la profundidad de la escena, que solo existe antes del upscale. Con algunas
   combinaciones de upscaler (DLSS) y resolución de render Longshot no llega a ese punto: entonces el mod usa un **DoF de
   retrato** (nítido alrededor de Link o del centro y borroso afuera, con la apertura) y el estado lo dice. El motivo

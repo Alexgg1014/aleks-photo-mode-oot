@@ -5,35 +5,43 @@
 export const PAD_ORDER = ["dpadUp", "dpadDown", "dpadLeft", "dpadRight", "zl", "zr", "l", "r", "ls", "rs", "a", "b", "x", "y",
   "plus", "minus"] as const;
 
-export const capture: { id: string | null; armed: boolean; seen: Set<string>; done: ((chord: string) => void) | null } =
-  { id: null, armed: false, seen: new Set(), done: null };
+export const capture: { id: string | null; baseline: Set<string> | null; seen: Set<string>; frames: number;
+  done: ((chord: string) => void) | null } = { id: null, baseline: null, seen: new Set(), frames: 0, done: null };
 
 export function startCapture(id: string, done: (chord: string) => void) {
   capture.id = id;
-  capture.armed = false;   // hasta que se suelte todo (el botón con el que se eligió la fila)
+  capture.baseline = null;   // lo que ya está apretado al empezar no cuenta hasta que se suelte (el botón que eligió la fila)
   capture.seen = new Set();
+  capture.frames = 0;
   capture.done = done;
 }
 
 export function cancelCapture() {
   capture.id = null;
   capture.done = null;
+  capture.baseline = null;
   capture.seen = new Set();
 }
+
+/** Lo que se ha visto apretado hasta ahora, como se lee en pantalla. */
+export const captureLive = () => chordLabel(PAD_ORDER.filter((k) => capture.seen.has(k)).join("+"));
 
 /** Una vez por cuadro con el pad crudo. Cuando se suelta todo, la combinación son los botones que se vieron apretados. */
 export function stepCapture(buttons: Record<string, boolean>) {
   if (!capture.id)
     return;
+  capture.frames++;
   const down = PAD_ORDER.filter((k) => buttons[k] === true);
-  if (!capture.armed) {
-    if (down.length === 0)
-      capture.armed = true;
-    return;
+  if (capture.baseline === null)
+    capture.baseline = new Set(down);
+  for (const k of [...capture.baseline]) {   // lo que ya estaba apretado cuenta cuando se suelta (o si se queda pegado, nunca)
+    if (!down.includes(k as never))
+      capture.baseline.delete(k);
   }
-  for (const k of down)
+  const active = down.filter((k) => !capture.baseline!.has(k));
+  for (const k of active)
     capture.seen.add(k);
-  if (down.length === 0 && capture.seen.size > 0) {
+  if (active.length === 0 && capture.seen.size > 0) {
     const chord = PAD_ORDER.filter((k) => capture.seen.has(k)).join("+");
     const done = capture.done;
     cancelCapture();

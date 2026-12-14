@@ -1,4 +1,4 @@
-# Alek's Photo Mode for Longshot (Ocarina of Time) — beta 0.5.0
+# Alek's Photo Mode for Longshot (Ocarina of Time) — beta 0.5.1
 
 A photo mode with a free / orbit camera and a tabbed options menu: 22 filters (including a new comic-book look),
 colour grading, lens effects, depth of field with aperture, PNG frames and logos, composition grids, ambience
@@ -30,6 +30,14 @@ Every button can be rebound in the menu → Settings tab: each action has a keyb
 button; Delete puts the default back, combos included). F1 → Mods only rebinds keys. With the menu open, the right stick and R2 / L2 still
 move the camera, and Triangle (or the menu's "Hide interface" button) tucks the menu away so you can see the whole shot;
 Triangle again brings it back.
+
+## What's new in 0.5.1
+
+- **Preset poses for Link** (Scene tab): a list (look left / right / up / down, head tilted, proud, shy, curious) and a
+  button to go back to the game's own. The per-bone sliders are still there under "Advanced pose".
+- **Rebinding buttons rewritten.** Press a row's button in Settings → Controls and the menu hides while it waits for
+  you (10 s): press the button or the combo, let go, and it is saved and the menu comes back. No action of the mode
+  reacts meanwhile, so any button works, including the menu button and the open / close combo.
 
 ## What's new in 0.5.0
 
