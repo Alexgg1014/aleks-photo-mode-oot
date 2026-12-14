@@ -1,0 +1,734 @@
+#:schema https://longshot.magicbean.dev/schemas/mod.schema.json
+# Alek's Photo Mode OoT: un photo mode para Longshot (API de mods 0.1, solo builds nightly posteriores a v3.2.0).
+# Se basa en el ejemplo oficial docs/modding/examples/photo-mode (GPL-3.0-or-later), en el Photo Mode SA de Alek
+# y en la UX del photo mode de Mario Kart World. Todo lo de abajo también se cambia dentro del modo, en su menú.
+id = "aleks/photo-mode"
+name = "Alek's Photo Mode"
+author = "Alexgg1014"
+version = "0.5.0"
+license = "GPL-3.0-or-later"
+api = "0.1"
+runtime = "js"
+entry = "src/main.ts"
+description = "Free and orbit camera with an options menu: 22 filters, color grading, lens, depth of field with aperture, five slots to save your looks, hold-to-compare, PNG frames and logos, grids, ambience, hide Link, his parts and characters, Link's expression and pose, two lights, and PNG photos. English / Español."
+permissions = ["state.read", "input.read", "input.write", "camera.write", "gfx.capture", "gfx.shader", "ui.hud", "ui.pausemenu", "ui.window", "actors.read", "actors.write", "actors.animate", "actors.pose", "gfx.world", "storage"]
+requires = ["camera.state", "camera.override", "input.action", "input.pad.intercept"]
+claims = ["camera"]
+sourceCode = "https://github.com/Alexgg1014/aleks-photo-mode-oot"
+icon = "media/icon.png"
+images = ["media/01-comic.jpg", "media/02-retrato-dof.jpg", "media/03-blanco-y-negro.jpg", "media/04-ojo-de-pez.jpg", "media/05-atardecer.jpg", "media/06-cine-2.39.jpg"]
+longDescription = "DESCRIPTION.md"
+
+[game]
+builds = ["*"]
+
+# =====================================================================================================================
+# Botones. Cada uno se cambia aquí o en el menú del modo (pestaña Controles). El icono que sale en pantalla es el de
+# tu control (DualSense, Xbox o Switch) o la tecla. Las teclas son libres en tus controles del juego.
+# Los botones del control van por posición de Switch: A = derecha, B = abajo, X = arriba, Y = izquierda.
+
+[[settings]]
+id = "photo"
+type = "keybind"
+label = "Open / close photo mode"
+default = "F6"
+pad = "dpaddown+rs"
+help = "Controller: hold D-pad Down and click the right stick (D-pad Down + R3 on DualSense, D-pad Down + RS on Xbox). The game doesn't see those buttons while you hold them. Longshot's Progress window uses L3 + R3."
+
+[[settings]]
+id = "shot"
+type = "keybind"
+label = "Take photo"
+default = "P"
+pad = "a"
+help = "Saves a PNG in the photos folder. Circle (DualSense), B (Xbox), A (Switch)."
+
+[[settings]]
+id = "menu"
+type = "keybind"
+label = "Open the options menu"
+default = "O"
+pad = "y"
+help = "Square (DualSense), X (Xbox), Y (Switch). LB / RB switch tabs, B goes back to the camera."
+
+[[settings]]
+id = "exit"
+type = "keybind"
+label = "Exit photo mode"
+default = "B"
+pad = "b"
+help = "Cross (DualSense), A (Xbox), B (Switch)."
+
+[[settings]]
+id = "hide_ui"
+type = "keybind"
+label = "Hide / show the photo mode's help"
+default = "H"
+pad = "x"
+help = "Hides the help to see the clean shot. The interface is never in the photo."
+
+[[settings]]
+id = "hide_link"
+type = "keybind"
+label = "Hide / show Link"
+default = "G"
+pad = "ls"
+help = "In photo mode: L3 (left stick click)."
+
+[[settings]]
+id = "next_filter"
+type = "keybind"
+label = "Next filter"
+default = "N"
+pad = "rs"
+help = "In photo mode: R3 (right stick click)."
+
+[[settings]]
+id = "dof_toggle"
+type = "keybind"
+label = "Depth of field on / off"
+default = "V"
+
+[[settings]]
+id = "compare"
+type = "keybind"
+label = "Compare before / after (hold)"
+default = "C"
+help = "Hold it to see the shot without any effect; let go and they come back. Add a controller button here if you want one."
+
+[[settings]]
+id = "language"
+type = "choice"
+label = "Language / Idioma"
+options = ["Auto", "Español", "English"]
+default = 0
+help = "Language of the photo mode's menu and help. Auto follows the game's language."
+
+[[settings]]
+id = "hud_toggle"
+type = "keybind"
+label = "Hide the game's HUD (while playing)"
+default = "U"
+pad = "zl+rs"
+help = "Outside photo mode: L2 + R3 (ZL + right stick click) hides and shows the hearts and buttons."
+
+# =====================================================================================================================
+# Cámara
+
+[[settings]]
+id = "speed"
+type = "slider"
+label = "Camera speed"
+min = 1
+max = 20
+step = 1
+default = 4
+unit = "m/s"
+help = "Hold R (R1 / RB) to go 4 times faster and L (L1 / LB) to go 4 times slower."
+
+[[settings]]
+id = "mouse"
+type = "slider"
+label = "Mouse sensitivity"
+min = 1
+max = 20
+step = 1
+default = 6
+
+[[settings]]
+id = "max_distance"
+type = "slider"
+label = "Maximum distance from Link"
+min = 10
+max = 200
+step = 5
+default = 60
+unit = "m"
+help = "Farther away the game may not have the scenery loaded."
+
+[[settings]]
+id = "collide"
+type = "toggle"
+label = "Camera collision"
+default = false
+help = "The camera doesn't go through walls or the ground between it and Link (or the orbit centre). With this on, Freeze the world stops nearby characters instead of pausing the game (collision needs physics running): the sky and water keep going."
+
+[[settings]]
+id = "pause_world"
+type = "toggle"
+label = "Freeze the world"
+default = true
+help = "Off: the world keeps moving (water, people, enemies) while you move the camera. Link doesn't get your buttons."
+
+[[settings]]
+id = "cam_mode"
+type = "choice"
+label = "Camera type"
+options = ["Free", "Orbit around Link"]
+default = 0
+help = "Orbit: the right stick circles Link and the left one moves closer and farther."
+
+[[settings]]
+id = "invert_y"
+type = "toggle"
+label = "Invert vertical axis"
+default = false
+
+# =====================================================================================================================
+# Filtros y color
+
+[[settings]]
+id = "filter"
+type = "choice"
+label = "Filter"
+options = ["None", "Black and white", "Sepia", "Warm", "Cool", "Vintage", "Noir", "Vivid", "Polaroid", "90s camcorder", "Wet plate", "Daguerreotype", "Cinema", "Faded", "Bleach bypass", "VHS", "Pastel sunset", "Infrared", "Cross process", "Technicolor", "Comic", "Pixel art"]
+default = 0
+
+[[settings]]
+id = "strength"
+type = "slider"
+label = "Filter strength"
+min = 0
+max = 100
+step = 5
+default = 100
+unit = "%"
+
+[[settings]]
+id = "exposure"
+type = "slider"
+label = "Exposure"
+min = -100
+max = 100
+step = 5
+default = 0
+help = "±100 = ±2 stops (EV)."
+
+[[settings]]
+id = "contrast"
+type = "slider"
+label = "Contrast"
+min = -100
+max = 100
+step = 5
+default = 0
+
+[[settings]]
+id = "saturation"
+type = "slider"
+label = "Saturation"
+min = -100
+max = 100
+step = 5
+default = 0
+
+[[settings]]
+id = "temperature"
+type = "slider"
+label = "Temperature"
+min = -100
+max = 100
+step = 5
+default = 0
+help = "Negative is cooler (blue), positive is warmer (orange)."
+
+[[settings]]
+id = "tint"
+type = "slider"
+label = "Tint"
+min = -100
+max = 100
+step = 5
+default = 0
+help = "Negative is greener, positive is more magenta."
+
+[[settings]]
+id = "vignette"
+type = "slider"
+label = "Vignette"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "grain"
+type = "slider"
+label = "Grain"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "gamma"
+type = "slider"
+label = "Gamma"
+min = -100
+max = 100
+step = 5
+default = 0
+
+[[settings]]
+id = "highlights"
+type = "slider"
+label = "Highlights"
+min = -100
+max = 100
+step = 5
+default = 0
+
+[[settings]]
+id = "shadows"
+type = "slider"
+label = "Shadows"
+min = -100
+max = 100
+step = 5
+default = 0
+
+[[settings]]
+id = "split"
+type = "choice"
+label = "Split toning"
+options = ["No", "Teal and orange", "Green and magenta", "Purple and yellow", "Cyan and red", "Teal and peach"]
+default = 0
+help = "One colour in the shadows and another in the highlights."
+
+[[settings]]
+id = "split_amount"
+type = "slider"
+label = "Split toning: amount"
+min = 0
+max = 100
+step = 5
+default = 50
+unit = "%"
+
+[[settings]]
+id = "isolate"
+type = "choice"
+label = "Isolate colour"
+options = ["No", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "Pink"]
+default = 0
+help = "Keeps only that colour; everything else goes black and white."
+
+# =====================================================================================================================
+# Lente
+
+[[settings]]
+id = "chroma"
+type = "slider"
+label = "Chromatic aberration"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "distortion"
+type = "slider"
+label = "Distortion / fisheye"
+min = -100
+max = 100
+step = 5
+default = 0
+help = "Positive: barrel and fisheye. Negative: pincushion."
+
+[[settings]]
+id = "bloom"
+type = "slider"
+label = "Bloom / diffusion"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "tiltshift"
+type = "slider"
+label = "Tilt-shift (miniature)"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "tilt_pos"
+type = "slider"
+label = "Tilt-shift: band height"
+min = 0
+max = 100
+step = 5
+default = 50
+unit = "%"
+
+[[settings]]
+id = "radial"
+type = "slider"
+label = "Radial blur (zoom)"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "sharpen"
+type = "slider"
+label = "Sharpness"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "motion"
+type = "slider"
+label = "Motion blur"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "motion_angle"
+type = "slider"
+label = "Motion blur: angle"
+min = 0
+max = 170
+step = 10
+default = 0
+unit = "°"
+
+[[settings]]
+id = "flare"
+type = "slider"
+label = "Anamorphic flare"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+[[settings]]
+id = "drops"
+type = "slider"
+label = "Lens drops"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+# =====================================================================================================================
+# Profundidad de campo (usa la profundidad de la escena: experimental)
+
+[[settings]]
+id = "dof"
+type = "toggle"
+label = "Depth of field"
+default = false
+
+[[settings]]
+id = "dof_mode"
+type = "choice"
+label = "Focus"
+options = ["Screen centre", "Link", "Manual", "Show focus (map)"]
+help = "Show focus paints what's in focus green and what's blurred red, to set up the shot. Focuses on the centre."
+default = 0
+
+[[settings]]
+id = "dof_focus"
+type = "slider"
+label = "Focus distance (manual)"
+min = 0.5
+max = 100
+step = 0.5
+default = 5
+unit = "m"
+
+[[settings]]
+id = "dof_fstop"
+type = "choice"
+label = "Aperture"
+options = ["f/1.4", "f/2", "f/2.8", "f/4", "f/5.6", "f/8", "f/11", "f/16"]
+default = 2
+help = "Lower f-number = more blur, like a real camera."
+
+[[settings]]
+id = "dof_max"
+type = "slider"
+label = "Maximum blur"
+min = 4
+max = 24
+step = 1
+default = 14
+unit = "px"
+
+# =====================================================================================================================
+# Ambiente (simulado: la API no cambia la hora ni el clima del juego)
+
+[[settings]]
+id = "ambient"
+type = "choice"
+label = "Ambience"
+options = ["None", "Morning", "Golden hour", "Sunset", "Night", "Overcast", "Storm"]
+default = 0
+
+[[settings]]
+id = "ambient_strength"
+type = "slider"
+label = "Ambience strength"
+min = 0
+max = 100
+step = 5
+default = 80
+unit = "%"
+
+[[settings]]
+id = "fog"
+type = "slider"
+label = "Fog / haze"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+help = "Uses the scene's depth (experimental)."
+
+[[settings]]
+id = "rain"
+type = "slider"
+label = "Rain"
+min = 0
+max = 100
+step = 5
+default = 0
+unit = "%"
+
+# =====================================================================================================================
+# Composición
+
+[[settings]]
+id = "grid"
+type = "choice"
+label = "Grid"
+options = ["None", "Thirds", "4×4 grid", "Golden ratio", "Diagonals", "Centre", "Safe area", "Golden spiral ↘", "Golden spiral ↙", "Golden spiral ↗", "Golden spiral ↖"]
+default = 0
+help = "Only for framing: never in the photo."
+
+[[settings]]
+id = "aspect"
+type = "choice"
+label = "Aspect ratio"
+options = ["Full screen", "Cinema 2.39:1", "16:9", "4:3", "1:1", "4:5 (Instagram)", "9:16 (vertical)", "1.85:1", "3:2"]
+default = 0
+
+[[settings]]
+id = "frame"
+type = "choice"
+label = "Frame"
+options = ["None", "Polaroid", "White border", "Black border", "35 mm film", "Camcorder REC", "Postcard", "Cameo", "Album corners", "Colour border", "Circle (fisheye)"]
+default = 0
+
+[[settings]]
+id = "frame_color"
+type = "color"
+label = "Border colour"
+default = "#d8b35a"
+
+[[settings]]
+id = "png_frame"
+type = "text"
+label = "PNG frame"
+default = ""
+maxLength = 200
+help = "A PNG from the mod's frames folder. Picked in the menu, Composition tab."
+
+[[settings]]
+id = "logo"
+type = "text"
+label = "PNG logo"
+default = ""
+maxLength = 200
+help = "A PNG from the mod's logos folder. Picked in the menu, Composition tab."
+
+[[settings]]
+id = "logo_pos"
+type = "choice"
+label = "Logo: position"
+options = ["Bottom right", "Bottom left", "Top right", "Top left", "Centre"]
+default = 0
+
+[[settings]]
+id = "logo_size"
+type = "slider"
+label = "Logo: size"
+min = 5
+max = 60
+step = 1
+default = 20
+unit = "%"
+
+# =====================================================================================================================
+# Escena e interfaz (se guardan solo mientras el juego está abierto)
+
+[[settings]]
+id = "link_hidden"
+type = "toggle"
+label = "Hide Link"
+store = "run"
+default = false
+
+[[settings]]
+id = "npcs_hidden"
+type = "toggle"
+label = "Hide characters (NPCs)"
+store = "run"
+default = false
+
+[[settings]]
+id = "enemies_hidden"
+type = "toggle"
+label = "Hide enemies"
+store = "run"
+default = false
+
+[[settings]]
+id = "show_game_hud"
+type = "toggle"
+label = "Keep the game's HUD in the photo"
+store = "run"
+default = false
+
+# =====================================================================================================================
+# Luces (falsas, en un shader con la profundidad de la escena: el juego no tiene luces que un mod pueda poner)
+
+[[settings]]
+id = "light_dim"
+type = "slider"
+label = "Lights: darken the scene"
+min = 0
+max = 100
+step = 5
+default = 0
+help = "Darkens the scene so the lights show; the sky is darkened half as much."
+
+[[settings]]
+id = "light_a"
+type = "slider"
+label = "Light A: strength"
+min = 0
+max = 100
+step = 5
+default = 0
+help = "0 is off. A fake light placed in the scene with the depth: it lights what is near it and faces it."
+
+[[settings]]
+id = "light_a_x"
+type = "slider"
+label = "Light A: left / right"
+min = 0
+max = 100
+step = 5
+default = 30
+
+[[settings]]
+id = "light_a_y"
+type = "slider"
+label = "Light A: down / up"
+min = 0
+max = 100
+step = 5
+default = 60
+
+[[settings]]
+id = "light_a_z"
+type = "slider"
+label = "Light A: distance from the camera"
+min = 1
+max = 40
+step = 1
+default = 4
+unit = "m"
+
+[[settings]]
+id = "light_a_r"
+type = "slider"
+label = "Light A: reach"
+min = 1
+max = 40
+step = 1
+default = 8
+unit = "m"
+
+[[settings]]
+id = "light_a_c"
+type = "choice"
+label = "Light A: colour"
+options = ["Warm", "White", "Cool", "Red", "Orange", "Green", "Blue", "Purple", "Pink"]
+default = 0
+
+[[settings]]
+id = "light_b"
+type = "slider"
+label = "Light B: strength"
+min = 0
+max = 100
+step = 5
+default = 0
+help = "0 is off. A fake light placed in the scene with the depth: it lights what is near it and faces it."
+
+[[settings]]
+id = "light_b_x"
+type = "slider"
+label = "Light B: left / right"
+min = 0
+max = 100
+step = 5
+default = 70
+
+[[settings]]
+id = "light_b_y"
+type = "slider"
+label = "Light B: down / up"
+min = 0
+max = 100
+step = 5
+default = 60
+
+[[settings]]
+id = "light_b_z"
+type = "slider"
+label = "Light B: distance from the camera"
+min = 1
+max = 40
+step = 1
+default = 4
+unit = "m"
+
+[[settings]]
+id = "light_b_r"
+type = "slider"
+label = "Light B: reach"
+min = 1
+max = 40
+step = 1
+default = 8
+unit = "m"
+
+[[settings]]
+id = "light_b_c"
+type = "choice"
+label = "Light B: colour"
+options = ["Warm", "White", "Cool", "Red", "Orange", "Green", "Blue", "Purple", "Pink"]
+default = 2
+

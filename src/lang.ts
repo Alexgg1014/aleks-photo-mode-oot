@@ -1,0 +1,373 @@
+// El idioma del mod: el ajuste "language" (Auto, Español, English). Auto sigue el idioma del menú de Longshot (su Auto
+// es el del juego): español si empieza con "es", inglés si no. Los textos del código están en español y los de
+// mod.toml en inglés; tr() pasa de uno a otro con la tabla de abajo. Lo que no está en la tabla sale como está.
+
+import { lang } from "longshot/i18n";
+import settings from "longshot/settings";
+
+export function english(): boolean {
+  const pick = settings.get("language") as number;
+  if (pick === 1)
+    return false;
+  if (pick === 2)
+    return true;
+  try {
+    return !lang().toLowerCase().startsWith("es");
+  } catch {
+    return false;
+  }
+}
+
+/** El texto en el idioma elegido. */
+export const tr = (text: string): string => (english() ? EN[text] ?? text : spanish()[text] ?? text);
+
+// mod.toml está en inglés (F1 → Mods lo enseña tal cual): para el menú en español se usa la tabla al revés.
+let back: Record<string, string> | null = null;
+function spanish(): Record<string, string> {
+  if (!back) {
+    back = {};
+    for (const [es, en] of Object.entries(EN))
+      back[en] ??= es;
+    back["None"] = "Ninguno";   // hay dos en español; la cuadrícula pone "Ninguna" en el menú
+    back["Language / Idioma"] = "Idioma / Language";
+  }
+  return back;
+}
+
+const EN: Record<string, string> = {
+  // ---- ajustes de mod.toml
+  "Abajo a la derecha": "Bottom right",
+  "Abajo a la izquierda": "Bottom left",
+  "Aberración cromática": "Chromatic aberration",
+  "Abrir / cerrar el modo foto": "Open / close photo mode",
+  "Abrir el menú de opciones": "Open the options menu",
+  "Aislar color": "Isolate colour",
+  "Altas luces": "Highlights",
+  "Amarillo": "Yellow",
+  "Ambiente": "Ambience",
+  "Apagado: el mundo sigue moviéndose (agua, gente, enemigos) mientras mueves la cámara. Link no recibe tus botones.":
+    "Off: the world keeps moving (water, people, enemies) while you move the camera. Link doesn't get your buttons.",
+  "Apertura": "Aperture",
+  "Arriba a la derecha": "Top right",
+  "Arriba a la izquierda": "Top left",
+  "Atardecer": "Sunset",
+  "Atardecer pastel": "Pastel sunset",
+  "Azul": "Blue",
+  "Azul y naranja": "Teal and orange",
+  "Blanco y negro": "Black and white",
+  "Bloom / difusión": "Bloom / diffusion",
+  "Borde blanco": "White border",
+  "Borde de color": "Colour border",
+  "Borde negro": "Black border",
+  "Camafeo": "Cameo",
+  "Cómic": "Comic",
+  "Centro": "Centre",
+  "Al centro": "Screen centre",
+  "Cian": "Cyan",
+  "Cian y rojo": "Cyan and red",
+  "Cine": "Cinema",
+  "Cine 2.39:1": "Cinema 2.39:1",
+  "Colisión de la cámara": "Camera collision",
+  "Color del borde": "Border colour",
+  "Congelar el mundo": "Freeze the world",
+  "Contraste": "Contrast",
+  "Control: mantén Cruceta abajo y aprieta el stick derecho (Cruceta ↓ + R3 en DualSense, Cruceta ↓ + RS en Xbox). El juego no ve esos botones mientras los aprietas. La ventana de Progreso de Longshot usa L3 + R3.":
+    "Controller: hold D-pad Down and click the right stick (D-pad Down + R3 on DualSense, D-pad Down + RS on Xbox). The game doesn't see those buttons while you hold them. Longshot's Progress window uses L3 + R3.",
+  "Cruz (DualSense), A (Xbox), B (Switch).": "Cross (DualSense), A (Xbox), B (Switch).",
+  "Cuadrícula": "Grid",
+  "Cuadrícula 4×4": "4×4 grid",
+  "Cálido": "Warm",
+  "Círculo (ojo de pez)": "Circle (fisheye)",
+  "Daguerrotipo": "Daguerreotype",
+  "Deja solo ese color y lo demás en blanco y negro.": "Keeps only that colour; everything else goes black and white.",
+  "Dejar el HUD del juego en la foto": "Keep the game's HUD in the photo",
+  "Desenfoque de movimiento": "Motion blur",
+  "Desenfoque de movimiento: ángulo": "Motion blur: angle",
+  "Desenfoque máximo": "Maximum blur",
+  "Desenfoque radial (zoom)": "Radial blur (zoom)",
+  "Destello anamórfico": "Anamorphic flare",
+  "Desvaído": "Faded",
+  "Diagonales": "Diagonals",
+  "Distancia de enfoque (manual)": "Focus distance (manual)",
+  "Distancia máxima desde Link": "Maximum distance from Link",
+  "Distorsión / ojo de pez": "Distortion / fisheye",
+  "En el modo foto: L2 + R2 a la vez (LT + RT, ZL + ZR).": "In photo mode: L2 + R2 together (LT + RT, ZL + ZR).",
+  "En el modo foto: L3 (clic del stick izquierdo).": "In photo mode: L3 (left stick click).",
+  "En el modo foto: R3 (clic del stick derecho).": "In photo mode: R3 (right stick click).",
+  "Enfoque": "Focus",
+  "Espiral áurea ↖": "Golden spiral ↖",
+  "Espiral áurea ↗": "Golden spiral ↗",
+  "Espiral áurea ↘": "Golden spiral ↘",
+  "Espiral áurea ↙": "Golden spiral ↙",
+  "Esquinas de álbum": "Album corners",
+  "Exposición": "Exposure",
+  "Filtro": "Filter",
+  "Formato": "Aspect ratio",
+  "Frío": "Cool",
+  "Fuera del modo foto: L2 + R3 (ZL + clic der.) quita y regresa los corazones, botones y mapa.":
+    "Outside photo mode: L2 + R3 (ZL + right stick click) hides and shows the hearts and buttons.",
+  "Fuerza del ambiente": "Ambience strength",
+  "Fuerza del filtro": "Filter strength",
+  "Gamma": "Gamma",
+  "Gotas en la lente": "Lens drops",
+  "Grano": "Grain",
+  "Guarda un PNG en la carpeta de fotos. Círculo (DualSense), B (Xbox), A (Switch).":
+    "Saves a PNG in the photos folder. Circle (DualSense), B (Xbox), A (Switch).",
+  "Hora dorada": "Golden hour",
+  "Idioma": "Language",
+  "Idioma del menú y la ayuda del modo foto. Auto sigue el idioma del juego.":
+    "Language of the photo mode's menu and help. Auto follows the game's language.",
+  "Infrarrojo": "Infrared",
+  "Invertir el eje vertical": "Invert vertical axis",
+  "La cámara no atraviesa paredes ni el suelo entre ella y Link (o el centro de la órbita). Con esto puesto, Congelar el mundo detiene a los personajes cercanos en vez de pausar el juego (la colisión necesita que la física corra): el cielo y el agua siguen.":
+    "The camera doesn't go through walls or the ground between it and Link (or the orbit centre). With this on, Freeze the world stops nearby characters instead of pausing the game (collision needs physics running): the sky and water keep going.",
+  "Libre": "Free",
+  "Link": "Link",
+  "Lluvia": "Rain",
+  "Logo PNG": "PNG logo",
+  "Logo: posición": "Logo: position",
+  "Logo: tamaño": "Logo: size",
+  "Mantén R (R1 / RB) para ir 4 veces más rápido y L (L1 / LB) para ir 4 veces más lento.":
+    "Hold R (R1 / RB) to go 4 times faster and L (L1 / LB) to go 4 times slower.",
+  "Manual": "Manual",
+  "Marco": "Frame",
+  "Marco PNG": "PNG frame",
+  "Mañana": "Morning",
+  "Morado": "Purple",
+  "Morado y amarillo": "Purple and yellow",
+  "Más lejos el juego puede no tener cargado el escenario.": "Farther away the game may not have the scenery loaded.",
+  "Naranja": "Orange",
+  "Negativo más frío (azul), positivo más cálido (naranja).": "Negative is cooler (blue), positive is warmer (orange).",
+  "Negativo más verde, positivo más magenta.": "Negative is greener, positive is more magenta.",
+  "Niebla / bruma": "Fog / haze",
+  "Ninguna": "None",
+  "Ninguno": "None",
+  "Nitidez": "Sharpness",
+  "No": "No",
+  "Noche": "Night",
+  "Noir": "Noir",
+  "Nublado": "Overcast",
+  "Número f más bajo = más desenfoque, como en una cámara real.": "Lower f-number = more blur, like a real camera.",
+  "Ocultar / mostrar a Link": "Hide / show Link",
+  "Ocultar / mostrar la interfaz del modo": "Hide / show the photo mode's help",
+  "Ocultar a Link": "Hide Link",
+  "Ocultar el HUD del juego (jugando)": "Hide the game's HUD (while playing)",
+  "Ocultar enemigos": "Hide enemies",
+  "Ocultar personajes (NPCs)": "Hide characters (NPCs)",
+  "Pantalla completa": "Full screen",
+  "Película 35 mm": "35 mm film",
+  "Petróleo y durazno": "Teal and peach",
+  "Pixel art": "Pixel art",
+  "Placa húmeda": "Wet plate",
+  "Polaroid": "Polaroid",
+  "Positivo: barril y ojo de pez. Negativo: cojín.": "Positive: barrel and fisheye. Negative: pincushion.",
+  "Postal": "Postcard",
+  "Proceso cruzado": "Cross process",
+  "Profundidad de campo": "Depth of field",
+  "Profundidad de campo sí / no": "Depth of field on / off",
+  "Proporción áurea": "Golden ratio",
+  "Quita la ayuda para ver la toma limpia. La interfaz nunca sale en la foto.":
+    "Hides the help to see the clean shot. The interface is never in the photo.",
+  "Reiniciar zoom y roll": "Reset zoom and roll",
+  "Rojo": "Red",
+  "Rosa": "Pink",
+  "Salir del modo foto": "Exit photo mode",
+  "Saturación": "Saturation",
+  "Sensibilidad del mouse": "Mouse sensitivity",
+  "Sepia": "Sepia",
+  "Siguiente filtro": "Next filter",
+  "Solo para encuadrar: nunca sale en la foto.": "Only for framing: never in the photo.",
+  "Sombras": "Shadows",
+  "Split toning": "Split toning",
+  "Split toning: cantidad": "Split toning: amount",
+  "Technicolor": "Technicolor",
+  "Temperatura": "Temperature",
+  "Tercios": "Thirds",
+  "Tilt-shift (maqueta)": "Tilt-shift (miniature)",
+  "Tilt-shift: altura de la franja": "Tilt-shift: band height",
+  "Tinte": "Tint",
+  "Tipo de cámara": "Camera type",
+  "Tomar foto": "Take photo",
+  "Tormenta": "Storm",
+  "Cuadrado (DualSense), X (Xbox), Y (Switch). LB / RB cambian de pestaña, B regresa a la cámara.":
+    "Square (DualSense), X (Xbox), Y (Switch). LB / RB switch tabs, B goes back to the camera.",
+  "Un color en las sombras y otro en las luces.": "One colour in the shadows and another in the highlights.",
+  "Una imagen PNG de la carpeta frames del mod. Se elige en el menú, pestaña Composición.":
+    "A PNG from the mod's frames folder. Picked in the menu, Composition tab.",
+  "Una imagen PNG de la carpeta logos del mod. Se elige en el menú, pestaña Composición.":
+    "A PNG from the mod's logos folder. Picked in the menu, Composition tab.",
+  "Usa la profundidad de la escena (experimental).": "Uses the scene's depth (experimental).",
+  "VHS": "VHS",
+  "Velocidad de la cámara": "Camera speed",
+  "Ver enfoque (mapa)": "Show focus (map)",
+  "Ver enfoque pinta lo enfocado de verde y lo desenfocado de rojo, para acomodar el plano. Enfoca al centro.":
+    "Show focus paints what's in focus green and what's blurred red, to set up the shot. Focuses on the centre.",
+  "Verde": "Green",
+  "Verde y magenta": "Green and magenta",
+  "Videocámara 90s": "90s camcorder",
+  "Videocámara REC": "Camcorder REC",
+  "Vintage": "Vintage",
+  "Viñeta": "Vignette",
+  "Vívido": "Vivid",
+  "Zona segura": "Safe area",
+  "±100 = ±2 pasos (EV).": "±100 = ±2 stops (EV).",
+  "Órbita alrededor de Link": "Orbit around Link",
+  "Órbita: el stick derecho gira alrededor de Link y el izquierdo acerca y aleja.":
+    "Orbit: the right stick circles Link and the left one moves closer and farther.",
+  "4:5 (Instagram)": "4:5 (Instagram)",
+  "9:16 (vertical)": "9:16 (vertical)",
+
+  // ---- el menú
+  "Idioma / Language": "Language / Idioma",
+  "Idioma del menú y la ayuda del modo foto. Auto sigue el idioma del juego. / Language of the photo mode's menu and help. Auto follows the game's language.": "Language of the photo mode's menu and help. Auto follows the game's language.",
+  "Modo foto": "Photo mode",
+  "Básico": "Basic",
+  "Color": "Colour",
+  "Lente": "Lens",
+  "Composición": "Composition",
+  "Escena": "Scene",
+  "Cámara": "Camera",
+  "Controles": "Controls",
+  "Foto": "Photo",
+  "Regresar a la cámara": "Back to the camera",
+  "Lo más usado": "Most used",
+  "Una imagen de la carpeta frames del mod. Elegir uno quita el marco dibujado, y al revés.":
+    "A picture from the mod's frames folder. Picking one removes the drawn frame, and the other way round.",
+  "Reiniciar efectos": "Reset effects",
+  "Salir": "Exit",
+  "Las fotos se guardan en la carpeta screenshots\\aleks\\photo-mode de tu perfil de Longshot.":
+    "Photos are saved in the screenshots\\aleks\\photo-mode folder of your Longshot profile.",
+  "Ajustes": "Adjustments",
+  "Tono": "Tone",
+  "Textura": "Texture",
+  "Para el ojo de pez con borde redondo: Distorsión al máximo y, en la pestaña Marco, el marco \"Círculo (ojo de pez)\".":
+    "For a round-edged fisheye: Distortion at maximum and, in the Frame tab, the \"Circle (fisheye)\" frame.",
+  "Experimental: usa la profundidad de la escena. \"Ver enfoque\" no sale en la foto. Si tu PC no da la profundidad, se usa un DoF de retrato alrededor de Link o del centro.":
+    "Experimental: uses the scene's depth. \"Show focus\" is not in the photo. If your PC doesn't give the depth, a portrait DoF around Link or the centre is used.",
+  "El ambiente es un filtro: la API de mods no cambia la hora ni el clima del juego. Para la hora de verdad usa F1 → Debug → Set time antes de entrar al modo foto.":
+    "Ambience is a filter: the mod API can't change the game's time or weather. For the real time of day use F1 → Debug → Set time before entering photo mode.",
+  "Encuadre": "Framing",
+  "Imágenes de la carpeta frames del mod. Pon ahí tus PNG y reinicia el juego.":
+    "Pictures from the mod's frames folder. Put your PNGs there and restart the game.",
+  "Imágenes de la carpeta logos del mod. Pon ahí tus PNG y reinicia el juego.":
+    "Pictures from the mod's logos folder. Put your PNGs there and restart the game.",
+  "Logo": "Logo",
+  "La cuadrícula solo es guía: se quita sola al tomar la foto. El formato, los marcos y el logo sí salen.":
+    "The grid is only a guide: it's removed when the photo is taken. The aspect ratio, frames and logo are kept.",
+  "Quién sale": "Who's in the shot",
+  "Tiempo": "Time",
+  "Avanzar un cuadro": "Step one frame",
+  "Interfaz": "Interface",
+  "El minimapa no se puede quitar desde un mod (Longshot no deja que un mod cambie las opciones del juego). Quítalo tú en el juego: pausa → Opciones → Información en la pantalla → Ninguna, antes de entrar al modo foto.":
+    "Mods can't hide the minimap (Longshot doesn't let a mod change the game's options). Turn it off in the game: pause → Options → Screen info → None, before entering photo mode.",
+  "Ocultar a alguien o cambiar la cara suelta la pausa un instante para que el juego lo aplique.":
+    "Hiding someone or changing the face unpauses for a moment so the game applies it.",
+  "teclado": "keyboard",
+  "Teclado": "Keyboard",
+  "Control": "Controller",
+  "altura": "height",
+  "Ocultar": "Hide",
+  "Ajustes de color": "Adjustments",
+  "Efectos de lente": "Lens effects",
+  "Cierra la pausa para entrar al modo foto": "Close the pause menu to enter photo mode",
+  "control": "controller",
+  "Elige la fila y aprieta el botón del control. Borrar regresa al de fábrica.":
+    "Pick the row and press the controller button. Delete puts back the default.",
+  "Cada acción tiene su tecla y su botón del control; desde aquí el botón es uno solo (las combinaciones de fábrica, como Cruceta ↓ + R3, regresan al borrar). Los iconos de la ayuda cambian solos.":
+    "Each action has its key and its controller button; from here it's a single button (the default combos, like D-pad Down + R3, come back when you delete). The help's icons update on their own.",
+  "Ocultar interfaz (Triángulo la regresa)": "Hide interface (Triangle brings it back)",
+  "Con el menú abierto: stick derecho mira, R2 / L2 avanzan y retroceden, y Triángulo (ocultar interfaz) esconde el menú para ver la toma; Triángulo otra vez lo regresa.":
+    "With the menu open: right stick looks, R2 / L2 move forward and back, and Triangle (hide interface) tucks the menu away to see the shot; Triangle again brings it back.",
+  "Expresión de Link": "Link's expression",
+  "Expresión de Link: esta build no da la lista de caras.": "Link's expression: this build doesn't list the faces.",
+  "La del juego": "The game's",
+  "Experimental: las caras de Link por su nombre interno.": "Experimental: Link's faces by their internal name.",
+
+  // ---- la ayuda y el estado
+  "MODO FOTO": "PHOTO MODE",
+  "Opciones": "Options",
+  "Ocultar interfaz": "Hide help",
+  "DoF": "DoF",
+  "Cerrar": "Close",
+  "Stick izq.": "Left stick",
+  "Stick der.": "Right stick",
+  "Cruceta": "D-pad",
+  "mover": "move",
+  "mirar": "look",
+  "subir y bajar": "up and down",
+  "rápido y lento": "fast and slow",
+  "zoom": "zoom",
+  "roll": "roll",
+  "WASD: mover   ·   Flechas / IJKL / mouse: mirar": "WASD: move   ·   Arrows / IJKL / mouse: look",
+  "F / Z: subir y bajar   ·   R / Q: rápido y lento": "F / Z: up and down   ·   R / Q: fast and slow",
+  "Filtro:": "Filter:",
+  "sí": "on",
+  "no": "off",
+  "centro": "centre",
+  "ver enfoque": "show focus",
+  " (retrato: esta PC no da la profundidad)": " (portrait: this PC doesn't give depth)",
+  "Oculto:": "Hidden:",
+  "personajes": "characters",
+  "enemigos": "enemies",
+  "Mundo en movimiento": "World moving",
+  "Espera...": "Wait...",
+  "El mundo no está congelado": "The world isn't frozen",
+  "Foto guardada:": "Photo saved:",
+  "No se pudo guardar la foto": "The photo couldn't be saved",
+  "Ocultar personajes no está en esta build": "Hiding characters isn't in this build",
+  // ---- mis looks y comparar
+  "Mis looks": "My looks",
+  "Look": "Look",
+  "vacío": "empty",
+  "guardado": "saved",
+  "Guardar": "Save",
+  "Cargar": "Load",
+  "Borrar": "Delete",
+  "Aprieta el botón…": "Press the button…",
+  "De fábrica": "Default",
+  "Elige la fila, aprieta el botón (o los dos de una combinación) y suéltalos.": "Pick the row, press the button (or both of a combo) and let go.",
+  "Guarda todo lo que cambia cómo se ve la foto: filtro, color, lente, enfoque, ambiente, encuadre, marco y logo. Valen para todas tus partidas. No guardan la cámara ni los botones.":
+    "Saves everything that changes how the shot looks: filter, colour, lens, focus, ambience, framing, frame and logo. They work across all your saves. They don't keep the camera or the buttons.",
+  "No se pudo guardar (esta build no da el almacén de datos)": "Couldn't save (this build has no data store)",
+  "Comparar antes / después (mantén apretado)": "Compare before / after (hold)",
+  "Mantenla apretada para ver la toma sin ningún efecto; al soltarla regresan. Pon aquí un botón del control si quieres uno.":
+    "Hold it to see the shot without any effect; let go and they come back. Add a controller button here if you want one.",
+  "Antes / después": "Before / after",
+  "Español": "Español",
+  "English": "English",
+  "Auto": "Auto",
+  // ---- luces y cuerpo de Link
+  "Luz A: fuerza": "Light A: strength",
+  "Luz A: izquierda / derecha": "Light A: left / right",
+  "Luz A: abajo / arriba": "Light A: down / up",
+  "Luz A: distancia a la cámara": "Light A: distance from the camera",
+  "Luz A: alcance": "Light A: reach",
+  "Luz A: color": "Light A: colour",
+  "Luz B: fuerza": "Light B: strength",
+  "Luz B: izquierda / derecha": "Light B: left / right",
+  "Luz B: abajo / arriba": "Light B: down / up",
+  "Luz B: distancia a la cámara": "Light B: distance from the camera",
+  "Luz B: alcance": "Light B: reach",
+  "Luz B: color": "Light B: colour",
+  "Luces: oscurecer la escena": "Lights: darken the scene",
+  "0 es apagada. Una luz falsa puesta en la escena con la profundidad: ilumina lo que tiene cerca y lo que le da la cara.": "0 is off. A fake light placed in the scene with the depth: it lights what is near it and faces it.",
+  "Oscurece la escena para que las luces se noten; el cielo se oscurece la mitad.": "Darkens the scene so the lights show; the sky is darkened half as much.",
+  "Blanca": "White",
+  "Luces": "Lights",
+  "Luces falsas: se calculan con la profundidad de la escena (el juego no tiene luces que un mod pueda poner). Con \"Oscurecer\" se notan más. Experimental.": "Fake lights: computed with the scene's depth (the game has no lights a mod can place). \"Darken\" makes them show more. Experimental.",
+  "Cuerpo de Link": "Link's body",
+  "Partes de Link": "Link's parts",
+  "Esconde partes del modelo de Link (la gorra, el escudo...). Cada una es un material del modelo.": "Hides parts of Link's model (the cap, the shield...). Each one is a material of the model.",
+  "Esta build no da las partes de Link.": "This build doesn't list Link's parts.",
+  "Pose de Link": "Link's pose",
+  "Hueso": "Bone",
+  "Giro de lado": "Turn sideways",
+  "Giro arriba / abajo": "Turn up / down",
+  "Giro de inclinación": "Tilt",
+  "Experimental: gira un hueso de Link encima de su animación (la cabeza, las manos...). Los ejes son los del hueso: pruébalos y ajusta.": "Experimental: turns one of Link's bones on top of his animation (the head, the hands...). The axes are the bone's: try them and adjust.",
+  "Los huesos todavía no se leen: abre y cierra el menú, o aprieta Actualizar.": "The bones aren't read yet: close and open the menu, or press Refresh.",
+  "Actualizar listas": "Refresh lists",
+  "Reiniciar pose y partes": "Reset pose and parts",
+  "Restablecer todos los ajustes": "Reset all settings",
+  "Ocultar o mostrar a alguien, o cambiar la cara, la pose o las partes de Link, suelta la pausa unos cuadros; el mundo se queda quieto mientras tanto.": "Hiding or showing someone, or changing Link's face, pose or parts, releases the pause for a few frames; the world is held still meanwhile.",
+};
