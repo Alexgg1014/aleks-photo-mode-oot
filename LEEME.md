@@ -1,4 +1,4 @@
-# Alek's Photo Mode para Longshot (Zelda: Ocarina of Time) v0.5.1
+# Alek's Photo Mode para Longshot (Zelda: Ocarina of Time) v0.5.3
 
 Pausa el juego y te da una cámara libre con un **menú de opciones con pestañas**, como el de Longshot: filtros,
 lente, profundidad de campo con apertura f/, ambiente, marcos (también tus PNG), logos, formatos de cine, cuadrículas,
@@ -16,7 +16,7 @@ actores (la cara de Link) y dibujar en el mundo (los marcos PNG y el logo).
 
 ## Botones
 
-Todos se cambian en el menú, pestaña **Ajustes**: cada acción tiene una fila para la tecla y otra para el botón del control (un solo botón; al borrarlo regresa el de fábrica, también las combinaciones). F1 → Mods solo cambia teclas. La ayuda en pantalla muestra el icono de tu
+Todos se cambian en el menú, pestaña **Ajustes**: cada acción tiene una fila para la tecla y otra para el botón del control (un solo botón; con "Restablecer" regresa el de fábrica, también las combinaciones). F1 → Mods solo cambia teclas. La ayuda en pantalla muestra el icono de tu
 control (DualSense, Xbox o Switch) o la tecla.
 
 | Qué | DualSense | Xbox | Switch | Teclado |
@@ -89,8 +89,7 @@ el formato y el marco sí.
 
 - **Hora y clima reales:** la API de mods no los cambia. El **Ambiente** es un filtro que los imita. Para la hora de
   verdad: F1 → Debug → **Set time**, antes de entrar al modo.
-- **Luces:** la API no tiene luces reales. Las dos luces del menú (Escena → Luces) son **falsas**: se calculan con la
-  profundidad de la escena, como un efecto de pantalla. Experimental.
+- **Luces:** quité las luces falsas de la 0.5.0 (se veían mal). Vuelven cuando la API deje poner luces de verdad.
 - **Del Photo Mode SA no se pudo:** luces reales, cámara lenta / velocidad del tiempo y el visor de fotos
   dentro del juego: la API de mods no los tiene.
 - **Marcos PNG y logo:** cargar una imagen tarda unos 20 ms y Longshot detiene un mod que tarda más de 5 ms en un

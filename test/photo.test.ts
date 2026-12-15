@@ -137,6 +137,8 @@ export default {
     await settle(game);
     game.ui.change(game.ui.findAll({ kind: "Tabs" })[0]!.id, 3);
     await settle(game);
+    game.ui.activate(game.ui.findAll({ focusKey: "sub:2" })[0]!.id);   // el submenú Pose
+    await settle(game);
     const choices = game.ui.findAll({ kind: "Choice" });
     const pose = choices.find((c) => /Mirar a la izquierda/.test(JSON.stringify(c)));
     assert.ok(pose, "hay una lista de poses: " + JSON.stringify(choices).slice(0, 400));
@@ -145,12 +147,39 @@ export default {
       await game.frames(1);
     const head = game.bones("Player").bones["Head"]?.rotation;
     assert.ok(head && Math.abs(head.yaw) > 10, `la cabeza giró (${JSON.stringify(head)})`);
-    assert.equal(game.paused, true, "el mundo sigue pausado");
     game.ui.change(pose!.id, 0);   // La del juego
     for (let i = 0; i < 50; i++)
       await game.frames(1);
     const back = game.bones("Player").bones["Head"]?.rotation;
     assert.ok(!back || Math.abs(back.yaw) < 1, `la cabeza volvió (${JSON.stringify(back)})`);
+    await tap(game, "y");   // al cerrar el menú vuelve la pausa total
+    await game.frames(10);
+    assert.equal(game.paused, true, "el mundo vuelve a quedar pausado del todo");
+  },
+  "Escena trae submenús Mundo, Link y Pose, y sin luces": async (game, assert) => {
+    await enter(game);
+    await tap(game, "y");
+    await settle(game);
+    game.ui.change(game.ui.findAll({ kind: "Tabs" })[0]!.id, 3);
+    await settle(game);
+    const seen = () => JSON.stringify(game.ui.text());
+    assert.ok(/Quién sale/.test(seen()) && /Ambiente/.test(seen()) && !/Pose de Link/.test(seen()), "Mundo: " + seen().slice(0, 300));
+    assert.ok(!/Luces/.test(seen()), "no hay luces");
+    game.ui.activate(game.ui.findAll({ focusKey: "sub:1" })[0]!.id);
+    await settle(game);
+    assert.ok(/Partes de Link/.test(seen()) && !/Ambiente/.test(seen()), "Link: " + seen().slice(0, 300));
+    game.ui.activate(game.ui.findAll({ focusKey: "sub:2" })[0]!.id);
+    await settle(game);
+    assert.ok(/Pose de Link/.test(seen()) && !/Partes de Link/.test(seen()), "Pose: " + seen().slice(0, 300));
+  },
+  "Restablecer pone el botón del control de fábrica": async (game, assert) => {
+    await enter(game);
+    await openTab(game, 5);
+    game.setSetting("shot", { key: "P", pad: "ls" });
+    await settle(game);
+    game.ui.activate(game.ui.findAll({ focusKey: "padreset:shot" })[0]!.id);
+    await settle(game);
+    assert.equal((game.setting("shot") as { pad?: string }).pad, "a", "volvió a A: " + JSON.stringify(game.setting("shot")));
   },
   "F6 toma la cámara, pausa, oculta el HUD y le quita el control a Link": async (game, assert) => {
     await enter(game);
@@ -305,29 +334,13 @@ export default {
     assert.equal(game.paused, true, "al terminar vuelve a pausar");
     void slowLink;
   },
-  "Las luces falsas prenden su efecto con la profundidad y comparar las apaga": async (game, assert) => {
-    await enter(game);
-    const live = () => game.gfx.effects.filter((e) => e.enabled).length;
-    const before = live();
-    game.setSetting("light_a", 70);
-    game.setSetting("light_dim", 40);
-    await game.frames(3);
-    assert.ok(live() > before, "con una luz puesta hay un efecto más encendido");
-    game.input.holdKey("C");
-    await game.frames(3);
-    assert.equal(live(), 0, "comparar los apaga");
-    game.input.releaseKey("C");
-    await game.frames(3);
-    game.setSetting("light_a", 0);
-    game.setSetting("light_dim", 0);
-    await game.frames(3);
-    assert.equal(live(), before, "apagadas, vuelve a lo de antes");
-  },
   "La pose de Link gira un hueso con el slider y se quita al salir": async (game, assert) => {
     await enter(game);
     await tap(game, "y");
     await settle(game);
     game.ui.change(game.ui.findAll({ kind: "Tabs" })[0]!.id, 3);   // Escena
+    await settle(game);
+    game.ui.activate(game.ui.findAll({ focusKey: "sub:2" })[0]!.id);
     await settle(game);
     const link = game.actors({ type: "Player" })[0];
     assert.ok(link, "hay un Link en el juego falso");
@@ -341,9 +354,9 @@ export default {
       await game.frames(1);
     const head = game.bones("Player").bones["Spine_2"]?.rotation;
     assert.ok(head && Math.abs(head.yaw) > 1, `el hueso giró (${JSON.stringify(head)})`);
-    assert.equal(game.paused, true, "el mundo sigue pausado");
-    await tap(game, "y");   // cierra el menú
+    await tap(game, "y");   // cierra el menú: vuelve la pausa total
     await game.frames(20);
+    assert.equal(game.paused, true, "el mundo sigue pausado");
     await tap(game, "b");
     await game.frames(30);
     const after = game.bones("Player").bones["Spine_2"]?.rotation;

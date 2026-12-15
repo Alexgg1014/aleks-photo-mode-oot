@@ -27,13 +27,18 @@ accept the permissions in F1 → Mods.
 | Zoom / roll | D-pad | D-pad | D-pad | 2, 4 / 1, 3 |
 
 Every button can be rebound in the menu → Settings tab: each action has a keyboard row and a controller row (a single
-button; Delete puts the default back, combos included). F1 → Mods only rebinds keys. With the menu open, the right stick and R2 / L2 still
+button; Reset puts the default back, combos included). F1 → Mods only rebinds keys. With the menu open, the right stick and R2 / L2 still
 move the camera, and Triangle (or the menu's "Hide interface" button) tucks the menu away so you can see the whole shot;
 Triangle again brings it back.
 
-## What's new in 0.5.2
+## What's new in 0.5.3
 
-- Only the mod id changed (`alexgg1014/photo-mode`) so it can be published in the Longshot mods index.
+- **Scene tab split in three** (World / Link / Pose), so it is no longer one long list.
+- **Controller rows have "Reset"** (puts the mod's own button back) instead of "Delete".
+- **Changing Link's pose, face or parts no longer jumps the scene.** While the Scene tab is open the world is held by
+  freezing the nearby actors (water, sky and particles keep moving a little); every change is written at once, with no
+  more unpausing. Closing the menu or leaving the tab brings the full pause back.
+- **The fake lights are gone** (they looked bad). They come back when the API can place real lights.
 
 ## What's new in 0.5.1
 
@@ -45,9 +50,6 @@ Triangle again brings it back.
 
 ## What's new in 0.5.0
 
-- **Two lights** (Scene tab → Lights): fake lights placed in the shot, with strength, position, distance, reach and colour,
-  plus a "darken the scene" slider so they show. They are computed from the scene's depth (the game has no lights a mod
-  can place), so they look like post-processing. Experimental.
 - **Link's body** (Scene tab): hide parts of his model (cap, shield...) and turn his bones on top of his animation
   (head, hands...). Experimental (Preview in the mod API).
 - **The scene no longer creeps forward when you change something.** Changing Link's face, pose or parts, or hiding

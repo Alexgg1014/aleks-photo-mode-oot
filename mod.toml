@@ -5,12 +5,12 @@
 id = "alexgg1014/photo-mode"
 name = "Alek's Photo Mode"
 author = "Alexgg1014"
-version = "0.5.2"
+version = "0.5.3"
 license = "GPL-3.0-or-later"
 api = "0.1"
 runtime = "js"
 entry = "src/main.ts"
-description = "Free and orbit camera with an options menu: 22 filters, color grading, lens, depth of field with aperture, five slots to save your looks, hold-to-compare, PNG frames and logos, grids, ambience, hide Link, his parts and characters, Link's expression and pose, two lights, and PNG photos. English / Español."
+description = "Free and orbit camera with an options menu: 22 filters, color grading, lens, depth of field with aperture, five slots to save your looks, hold-to-compare, PNG frames and logos, grids, ambience, hide Link, his parts and characters, Link's expression and pose, and PNG photos. English / Español."
 permissions = ["state.read", "input.read", "input.write", "camera.write", "gfx.capture", "gfx.shader", "ui.hud", "ui.pausemenu", "ui.window", "actors.read", "actors.write", "actors.animate", "actors.pose", "gfx.world", "storage"]
 requires = ["camera.state", "camera.override", "input.action", "input.pad.intercept"]
 claims = ["camera"]
@@ -608,127 +608,3 @@ type = "toggle"
 label = "Keep the game's HUD in the photo"
 store = "run"
 default = false
-
-# =====================================================================================================================
-# Luces (falsas, en un shader con la profundidad de la escena: el juego no tiene luces que un mod pueda poner)
-
-[[settings]]
-id = "light_dim"
-type = "slider"
-label = "Lights: darken the scene"
-min = 0
-max = 100
-step = 5
-default = 0
-help = "Darkens the scene so the lights show; the sky is darkened half as much."
-
-[[settings]]
-id = "light_a"
-type = "slider"
-label = "Light A: strength"
-min = 0
-max = 100
-step = 5
-default = 0
-help = "0 is off. A fake light placed in the scene with the depth: it lights what is near it and faces it."
-
-[[settings]]
-id = "light_a_x"
-type = "slider"
-label = "Light A: left / right"
-min = 0
-max = 100
-step = 5
-default = 30
-
-[[settings]]
-id = "light_a_y"
-type = "slider"
-label = "Light A: down / up"
-min = 0
-max = 100
-step = 5
-default = 60
-
-[[settings]]
-id = "light_a_z"
-type = "slider"
-label = "Light A: distance from the camera"
-min = 1
-max = 40
-step = 1
-default = 4
-unit = "m"
-
-[[settings]]
-id = "light_a_r"
-type = "slider"
-label = "Light A: reach"
-min = 1
-max = 40
-step = 1
-default = 8
-unit = "m"
-
-[[settings]]
-id = "light_a_c"
-type = "choice"
-label = "Light A: colour"
-options = ["Warm", "White", "Cool", "Red", "Orange", "Green", "Blue", "Purple", "Pink"]
-default = 0
-
-[[settings]]
-id = "light_b"
-type = "slider"
-label = "Light B: strength"
-min = 0
-max = 100
-step = 5
-default = 0
-help = "0 is off. A fake light placed in the scene with the depth: it lights what is near it and faces it."
-
-[[settings]]
-id = "light_b_x"
-type = "slider"
-label = "Light B: left / right"
-min = 0
-max = 100
-step = 5
-default = 70
-
-[[settings]]
-id = "light_b_y"
-type = "slider"
-label = "Light B: down / up"
-min = 0
-max = 100
-step = 5
-default = 60
-
-[[settings]]
-id = "light_b_z"
-type = "slider"
-label = "Light B: distance from the camera"
-min = 1
-max = 40
-step = 1
-default = 4
-unit = "m"
-
-[[settings]]
-id = "light_b_r"
-type = "slider"
-label = "Light B: reach"
-min = 1
-max = 40
-step = 1
-default = 8
-unit = "m"
-
-[[settings]]
-id = "light_b_c"
-type = "choice"
-label = "Light B: colour"
-options = ["Warm", "White", "Cool", "Red", "Orange", "Green", "Blue", "Purple", "Pink"]
-default = 2
-

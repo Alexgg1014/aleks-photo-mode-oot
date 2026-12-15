@@ -6,7 +6,7 @@
 import { Box, Text, Window, mount, settingSpec, styles, useGame, useSetting, useState } from "longshot/ui";
 import { Button, Checkbox, Choice, Keybind, Note, Page, PageBody, Section, Slider, Tabs, TextInput } from "longshot/ui/kit";
 import { english, tr } from "./lang.ts";
-import { LOOK_DEFAULTS } from "./defaults.ts";
+import { LOOK_DEFAULTS, PAD_DEFAULTS } from "./defaults.ts";
 import settings from "longshot/settings";
 import { pretty } from "./overlay.ts";
 import { padChord } from "./hud.tsx";
@@ -41,6 +41,10 @@ export interface MenuCtx {
   onClose(): void;
 }
 
+const SUBS = ["Mundo", "Link", "Pose"];
+let lastSub = 0;
+/** ¿Está abierta la pestaña Escena? Ahí se cambian cosas de los actores y de Link, y el mundo se mantiene con la pausa suave. */
+export function editingScene(): boolean { return lastTab === 3; }
 const TABS = ["Básico", "Color", "Lente", "Escena", "Marco", "Ajustes"];
 let lastTab = 0;   // el menú se abre en la última pestaña que usaste
 
@@ -123,8 +127,9 @@ function Row(props: { id: string; en: boolean }) {
               <Button style={s.padButton} variant="secondary" focusKey={`pad:${props.id}`}
                 help={tr("Aprieta el botón (o los dos de una combinación) y suéltalos. El menú se esconde mientras esperas y vuelve solo.")}
                 onPress={() => current?.bindPad(props.id)}>{button ? chordLabel(button) : tr("De fábrica")}</Button>
-              <Button style={s.slotButton} variant="secondary" disabled={!button}
-                onPress={() => set({ key: kept ? kept.key : null, pad: null })}>{tr("Borrar")}</Button>
+              <Button style={s.slotButton} variant="secondary" focusKey={`padreset:${props.id}`} disabled={button === (PAD_DEFAULTS[props.id] ?? "")}
+                help={tr("Pone el botón del control que trae el mod.")}
+                onPress={() => set({ key: kept ? kept.key : null, pad: PAD_DEFAULTS[props.id] ?? null })}>{tr("Restablecer")}</Button>
             </Box>
           </Line>
         </Box>
@@ -201,7 +206,7 @@ function FacePick(props: { ctx: MenuCtx; en: boolean }) {
 }
 
 /** Esconder partes de Link y girar sus huesos (Preview en la API). */
-function BodyPick(props: { ctx: MenuCtx; en: boolean }) {
+function BodyPick(props: { ctx: MenuCtx; en: boolean; show: "parts" | "pose" }) {
   const { ctx } = props;
   const [parts, setParts] = useState(ctx.parts());
   const [bones, setBones] = useState(ctx.bones());
@@ -210,7 +215,7 @@ function BodyPick(props: { ctx: MenuCtx; en: boolean }) {
   const name = bones[bone] ?? "";
   const turn = name ? ctx.turn(name) : { yaw: 0, pitch: 0, roll: 0 };
   const change = (key: keyof Turn) => (v: number) => { ctx.setTurn(name, { ...turn, [key]: v }); redraw((n) => n + 1); };
-  return (
+  if (props.show === "parts") return (
     <>
       <Section title={tr("Partes de Link")} collapsible={false}>
         {parts.length ? parts.map((part) => (
@@ -218,6 +223,10 @@ function BodyPick(props: { ctx: MenuCtx; en: boolean }) {
         )) : <Note tone="muted" small>{tr("Esta build no da las partes de Link.")}</Note>}
         <Note tone="muted" small>{tr("Esconde partes del modelo de Link (la gorra, el escudo...). Cada una es un material del modelo.")}</Note>
       </Section>
+    </>
+  );
+  return (
+    <>
       <Section title={tr("Pose de Link")} collapsible={false}>
         <Line label={tr("Pose")}>
           <Choice label={tr("Pose")} help={tr("Poses por defecto: giran la cabeza y el torso encima de su animación. Experimental.")}
@@ -250,7 +259,9 @@ function Menu(props: { ctx: MenuCtx }) {
   const [tab, setTab] = useState(lastTab);
   const [frames] = useState(ctx.frames());
   const [logos] = useState(ctx.logos());
+  const [sub, setSub] = useState(lastSub);
   const pick = (i: number) => { lastTab = i; setTab(i); };
+  const pickSub = (i: number) => { lastSub = i; setSub(i); };
   return (
     <Window title={tr("Modo foto")} titleBar={false} popOut={false} dock="start" width={720} height={1000} closeOn="menu"
       onClose={ctx.onClose}>
@@ -292,23 +303,33 @@ function Menu(props: { ctx: MenuCtx }) {
           </Section>
         </PageBody></Box>
         <Box style={s.fill}><PageBody page="pm3">
-          <Section title={tr("Quién sale")} collapsible={false}>{rows(["link_hidden", "npcs_hidden", "enemies_hidden"])}</Section>
-          <Section title={tr("Link")} collapsible={false}><FacePick ctx={ctx} en={english()} /></Section>
-          <BodyPick ctx={ctx} en={english()} />
-          <Section title={tr("Tiempo")} collapsible={false}>
-            {rows(["pause_world"])}
-            <Button variant="secondary" onPress={ctx.step}>{tr("Avanzar un cuadro")}</Button>
-            {rows(["show_game_hud"])}
-            <Note tone="muted" small>{tr("Ocultar o mostrar a alguien, o cambiar la cara, la pose o las partes de Link, suelta la pausa unos cuadros; el mundo se queda quieto mientras tanto.")}</Note>
-          </Section>
-          <Section title={tr("Luces")} collapsible={false}>
-            {rows(["light_dim", "light_a", "light_a_x", "light_a_y", "light_a_z", "light_a_r", "light_a_c", "light_b", "light_b_x", "light_b_y", "light_b_z", "light_b_r", "light_b_c"])}
-            <Note tone="muted" small>{tr("Luces falsas: se calculan con la profundidad de la escena (el juego no tiene luces que un mod pueda poner). Con \"Oscurecer\" se notan más. Experimental.")}</Note>
-          </Section>
-          <Section title={tr("Ambiente")} collapsible={false}>
-            {rows(["ambient", "ambient_strength", "fog", "rain"])}
-            <Note tone="muted" small>{tr("El ambiente es un filtro: la API de mods no cambia la hora ni el clima del juego. Para la hora de verdad usa F1 → Debug → Set time antes de entrar al modo foto.")}</Note>
-          </Section>
+          <Box style={s.slotButtons}>
+            {SUBS.map((name, i) => (
+              <Button style={s.slotButton} variant={sub === i ? "primary" : "secondary"} focusKey={`sub:${i}`} onPress={() => pickSub(i)}>{tr(name)}</Button>
+            ))}
+          </Box>
+          {sub === 0 ? (
+            <>
+              <Section title={tr("Quién sale")} collapsible={false}>{rows(["link_hidden", "npcs_hidden", "enemies_hidden"])}</Section>
+              <Section title={tr("Tiempo")} collapsible={false}>
+                {rows(["pause_world"])}
+                <Button variant="secondary" onPress={ctx.step}>{tr("Avanzar un cuadro")}</Button>
+                {rows(["show_game_hud"])}
+                <Note tone="muted" small>{tr("Ocultar o mostrar a alguien, o cambiar la cara, la pose o las partes de Link, suelta la pausa unos cuadros; el mundo se queda quieto mientras tanto.")}</Note>
+              </Section>
+              <Section title={tr("Ambiente")} collapsible={false}>
+                {rows(["ambient", "ambient_strength", "fog", "rain"])}
+                <Note tone="muted" small>{tr("El ambiente es un filtro: la API de mods no cambia la hora ni el clima del juego. Para la hora de verdad usa F1 → Debug → Set time antes de entrar al modo foto.")}</Note>
+              </Section>
+            </>
+          ) : sub === 1 ? (
+            <>
+              <Section title={tr("Link")} collapsible={false}><FacePick ctx={ctx} en={english()} /></Section>
+              <BodyPick ctx={ctx} en={english()} show="parts" />
+            </>
+          ) : (
+            <BodyPick ctx={ctx} en={english()} show="pose" />
+          )}
         </PageBody></Box>
         <Box style={s.fill}><PageBody page="pm4">
           <Section title={tr("Encuadre")} collapsible={false}>{rows(["grid", "aspect"])}</Section>

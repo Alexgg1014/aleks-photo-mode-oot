@@ -23,7 +23,7 @@ import settings, { changed } from "longshot/settings";
 import { hideGameHud, notify, project } from "longshot/ui";
 import { FILTERS, padChord, showHelp } from "./hud.tsx";
 import { cancelCapture, capture, captureLive, startCapture, stepCapture } from "./capture.ts";
-import { openMenu } from "./menu.tsx";
+import { editingScene, openMenu } from "./menu.tsx";
 import { POSES, applyLook, applyPreset, boneNames, poseNow, linkActor, partNames, releaseLook, resetLook as resetBody, setTurn, turnOf, want, wantsAnything } from "./link.ts";
 import type { Turn } from "./link.ts";
 import { tr } from "./lang.ts";
@@ -41,10 +41,6 @@ const MESSAGE = 240;
 const PULSE = 8;           // cuadros que se suelta la pausa para escribir lo de Link y los actores (con el mundo detenido)
 const CAPTURE_FRAMES = 600;  // cuadros que se espera un botón al elegirlo en el menú (10 s)
 const SETTLE = 12;         // cuadros sin cambios (un slider que se arrastra) antes de soltar la pausa para escribir
-
-// El color de cada luz (lineal): cálida, blanca, fría, roja, naranja, verde, azul, morada, rosa
-const LIGHT_COLORS = [[1, 0.62, 0.3], [1, 1, 1], [0.45, 0.65, 1], [1, 0.1, 0.08], [1, 0.38, 0.05], [0.15, 1, 0.3],
-  [0.1, 0.2, 1], [0.6, 0.15, 1], [1, 0.3, 0.6]];
 
 const ASPECTS = [0, 2.39, 16 / 9, 4 / 3, 1, 4 / 5, 9 / 16, 1.85, 3 / 2];
 const FSTOPS = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16];
@@ -105,6 +101,7 @@ interface PhotoMode {
   shot: { wait: number; taking: boolean } | null;
   pulse: number;           // cuadros de una pausa soltada para que los actores tomen lo de ocultar
   reopen: number;          // cuadros que faltan para volver a abrir el menú después de elegir un botón
+  live: boolean;           // la pestaña Escena está abierta: pausa suave (ver liveMode)
   dirty: number;           // cuadros que faltan para soltar la pausa por un cambio en espera (0: ninguno)
   guard: Pause | null;     // lo que detiene a los actores cercanos mientras la pausa del juego está suelta
   hidden: Map<string, Actor>;
@@ -160,8 +157,8 @@ function onTap(a: ReturnType<typeof bound>, fn: (s: PhotoMode) => void) {
 
 // ---------------------------------------------------------------- efectos
 
-interface Fx { grade: Effect | null; lens: Effect | null; frame: Effect | null; guides: Effect | null; depth: Effect | null; lights: Effect | null }
-const fx: Fx = { grade: null, lens: null, frame: null, guides: null, depth: null, lights: null };
+interface Fx { grade: Effect | null; lens: Effect | null; frame: Effect | null; guides: Effect | null; depth: Effect | null }
+const fx: Fx = { grade: null, lens: null, frame: null, guides: null, depth: null };
 const broken = new Set<keyof Fx>();
 
 function make(key: keyof Fx, opts: Parameters<typeof gfx.effect>[0]): Effect | null {
@@ -318,25 +315,6 @@ function syncEffects() {
     });
   }
   fx.depth?.setEnabled(depthOn);
-
-  const lightsOn = get("light_a") > 0 || get("light_b") > 0 || get("light_dim") > 0;
-  if (lightsOn) {
-    make("lights", { shader: "effects/lights.glsl", at: "beforeUpscale", inputs: ["depth"] });
-    const screen = screenVirtual();
-    const one = (n: string) => {
-      const rgb = LIGHT_COLORS[get(`light_${n}_c`)] ?? LIGHT_COLORS[0]!;
-      return {
-        pos: [get(`light_${n}_x`) / 100, 1 - get(`light_${n}_y`) / 100, get(`light_${n}_z`), get(`light_${n}_r`)],
-        col: [rgb[0]!, rgb[1]!, rgb[2]!, pct(`light_${n}`)],
-      };
-    };
-    const a = one("a"), b = one("b");
-    fx.lights?.set({
-      view: [Math.tan((s.fov * Math.PI) / 360), screen.h > 0 ? screen.w / screen.h : 16 / 9, pct("light_dim"), 0],
-      posA: a.pos, colA: a.col, posB: b.pos, colB: b.col,
-    });
-  }
-  fx.lights?.setEnabled(lightsOn);
 }
 
 // ---------------------------------------------------------------- Link y los personajes
@@ -458,8 +436,12 @@ function softPause(): Pause | null {
   };
 }
 
+/** Mientras se edita la escena (pestaña Escena abierta) el mundo se mantiene con la pausa suave: así cada cambio de Link o
+ *  de un actor se escribe en el momento, sin soltar la pausa del juego otra vez. Al salir de ahí vuelve la pausa total. */
+let liveMode = false;
+
 function tryPause(): Pause | null {
-  if (settings.get("collide") === true && has("world.ray")) {
+  if (liveMode || (settings.get("collide") === true && has("world.ray"))) {
     const soft = softPause();
     if (soft)
       return soft;
@@ -551,7 +533,7 @@ function enter() {
     eye: { ...p }, anchor: { ...t },
     yaw: Math.atan2(dx, dz), pitch: -Math.atan2(dy, Math.hypot(dx, dz)),
     fov, startFov: fov, roll: 0,
-    help: null, uiHidden: false, minimized: false, menu: null, menuDead: null, quiet: QUIET, shot: null, pulse: 0, dirty: 0, guard: null, reopen: 0,
+    help: null, uiHidden: false, minimized: false, menu: null, menuDead: null, quiet: QUIET, shot: null, pulse: 0, live: false, dirty: 0, guard: null, reopen: 0,
     hidden: new Map(), step: 0, orbit: null, clamp: null, rayBusy: false, last: "", lastAt: 0,
   };
   if (settings.get("pause_world") !== false)
@@ -590,6 +572,7 @@ function leave(s: PhotoMode) {
   for (const h of s.held.reverse())
     h[Symbol.dispose]();
   releaseHold(s);
+  liveMode = false;
   s.pause?.release();
   s.hud?.release();
   releaseLook();
@@ -1005,6 +988,22 @@ update.on((f) => {
   if (s.menuDead) {
     s.menuDead.unmount();
     s.menuDead = null;
+  }
+  const live = !!s.menu && editingScene() && settings.get("pause_world") !== false && settings.get("collide") !== true;
+  if (live !== s.live && s.pulse === 0) {
+    s.live = live;
+    liveMode = live;
+    if (live && s.pause && !s.pause.soft) {
+      s.dirty = Math.max(s.dirty, 1);   // una sola vez al abrir Escena: se suelta la pausa del juego y queda la suave
+    } else if (!live && s.pause?.soft && has("game.pause")) {
+      try {
+        const hard = game.pause();   // pausar desde "play" no deja correr nada: primero la total, luego se suelta la suave
+        s.pause.release();
+        s.pause = hard;
+      } catch (err) {
+        log.info("photo mode: no se pudo volver a la pausa total:", String(err));
+      }
+    }
   }
   if (s.dirty > 0 && --s.dirty === 0) {
     if (s.pulse === 0 && s.pause && !s.pause.soft) {
