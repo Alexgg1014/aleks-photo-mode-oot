@@ -31,6 +31,10 @@ button; Delete puts the default back, combos included). F1 → Mods only rebinds
 move the camera, and Triangle (or the menu's "Hide interface" button) tucks the menu away so you can see the whole shot;
 Triangle again brings it back.
 
+## What's new in 0.5.2
+
+- Only the mod id changed (`alexgg1014/photo-mode`) so it can be published in the Longshot mods index.
+
 ## What's new in 0.5.1
 
 - **Preset poses for Link** (Scene tab): a list (look left / right / up / down, head tilted, proud, shy, curious) and a

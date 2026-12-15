@@ -2,10 +2,10 @@
 # Alek's Photo Mode OoT: un photo mode para Longshot (API de mods 0.1, solo builds nightly posteriores a v3.2.0).
 # Se basa en el ejemplo oficial docs/modding/examples/photo-mode (GPL-3.0-or-later), en el Photo Mode SA de Alek
 # y en la UX del photo mode de Mario Kart World. Todo lo de abajo también se cambia dentro del modo, en su menú.
-id = "aleks/photo-mode"
+id = "alexgg1014/photo-mode"
 name = "Alek's Photo Mode"
 author = "Alexgg1014"
-version = "0.5.1"
+version = "0.5.2"
 license = "GPL-3.0-or-later"
 api = "0.1"
 runtime = "js"
