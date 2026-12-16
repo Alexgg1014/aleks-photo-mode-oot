@@ -324,6 +324,8 @@ const EN: Record<string, string> = {
   "Cargar": "Load",
   "Borrar": "Delete",
   "Restablecer": "Reset",
+  "Editar la escena con el mundo sujeto suave": "Edit the scene with the world held lightly",
+  "Puesto: con la pestaña Escena abierta, los personajes cercanos se congelan pero el mundo no se pausa, y cada cambio de Link se aplica al momento sin salto. El clima, el agua y Link en reposo todavía pueden moverse un poco. Quitado: el mundo queda pausado del todo y cada cambio lo suelta unos cuadros.": "On: while the Scene tab is open, nearby characters are frozen but the world is not paused, so each change of Link applies at once without a jump. Weather, water and Link's idle can still move a little. Off: the world stays fully paused and every change unpauses it for a few frames.",
   "Subir la cámara": "Camera up",
   "Bajar la cámara": "Camera down",
   "Cámara más rápida (mantener)": "Camera faster (hold)",

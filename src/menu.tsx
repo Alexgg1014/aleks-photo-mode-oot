@@ -314,7 +314,7 @@ function Menu(props: { ctx: MenuCtx }) {
             <>
               <Section title={tr("Quién sale")} collapsible={false}>{rows(["link_hidden", "npcs_hidden", "enemies_hidden"])}</Section>
               <Section title={tr("Tiempo")} collapsible={false}>
-                {rows(["pause_world"])}
+                {rows(["pause_world", "live_edit"])}
                 <Button variant="secondary" onPress={ctx.step}>{tr("Avanzar un cuadro")}</Button>
                 {rows(["show_game_hud"])}
                 <Note tone="muted" small>{tr("Ocultar o mostrar a alguien, o cambiar la cara, la pose o las partes de Link, suelta la pausa unos cuadros; el mundo se queda quieto mientras tanto.")}</Note>

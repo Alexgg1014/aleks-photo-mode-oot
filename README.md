@@ -31,6 +31,15 @@ button; Reset puts the default back, combos included). F1 → Mods only rebinds 
 move the camera, and Triangle (or the menu's "Hide interface" button) tucks the menu away so you can see the whole shot;
 Triangle again brings it back.
 
+## What's new in 0.5.5
+
+- **Possible fix for Link's motion breaking after toggling him.** Leaving the mode (or hiding Link) could leave his
+  animation speed at 0 or a frozen character if the game was still paused. They are now given back in play, and retried
+  for a few seconds after you leave. If it still happens, please send the "photo mode:" lines of longshot_log.txt.
+- **New setting "Edit the scene with the world held lightly"** (Scene → World → Time, on by default). With the Scene tab
+  open nearby characters are frozen and Link's idle is stopped, but the world is not paused (weather and water can still
+  move a little). Turn it off to keep the world fully paused, at the cost of unpausing it for a few frames on each change.
+
 ## What's new in 0.5.4
 
 - **Camera controls can be rebound** (Settings → Camera controls): up, down, faster, slower, zoom in / out and roll left /

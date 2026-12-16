@@ -5,7 +5,7 @@
 id = "alexgg1014/photo-mode"
 name = "Alek's Photo Mode"
 author = "Alexgg1014"
-version = "0.5.4"
+version = "0.5.5"
 license = "GPL-3.0-or-later"
 api = "0.1"
 runtime = "js"
@@ -159,6 +159,13 @@ type = "toggle"
 label = "Freeze the world"
 default = true
 help = "Off: the world keeps moving (water, people, enemies) while you move the camera. Link doesn't get your buttons."
+
+[[settings]]
+id = "live_edit"
+type = "toggle"
+label = "Edit the scene with the world held lightly"
+default = true
+help = "On: while the Scene tab is open, nearby characters are frozen but the world is not paused, so each change of Link applies at once without a jump. Weather, water and Link's idle can still move a little. Off: the world stays fully paused and every change unpauses it for a few frames."
 
 [[settings]]
 id = "cam_mode"

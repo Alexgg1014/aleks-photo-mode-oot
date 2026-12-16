@@ -389,7 +389,40 @@ function applyFace() {
 }
 
 /** La pausa del mundo: la del juego, o la "suave" (ver softPause). */
-type Pause = { release(): void; soft?: boolean; sweep?(): void };
+type Pause = { release(): void; soft?: boolean; sweep?(): void; actors?(): Actor[] };
+
+/** Lo que no se pudo devolver al soltar la pausa (un actor congelado, la velocidad de Link): la escritura solo vale en
+ *  "play", y con el juego en pausa se queda sin tomar. Se reintenta después de salir hasta que el juego la toma. */
+const stuck = { frozen: [] as Actor[], rate: false, tries: 0 };
+
+function retryStuck() {
+  if (stuck.tries <= 0)
+    return;
+  stuck.tries--;
+  for (let i = stuck.frozen.length - 1; i >= 0; i--) {
+    try {
+      if (actors.freeze(stuck.frozen[i]!, false) !== false)
+        stuck.frozen.splice(i, 1);
+    } catch {
+      stuck.frozen.splice(i, 1);   // ya no existe
+    }
+  }
+  if (stuck.rate) {
+    const link = linkActor();
+    if (!link || !has("actors.clearAnimRate")) {
+      stuck.rate = false;
+    } else {
+      try {
+        if (actors.clearAnimRate(link) !== false)
+          stuck.rate = false;
+      } catch {
+        stuck.rate = false;
+      }
+    }
+  }
+  if (!stuck.frozen.length && !stuck.rate)
+    stuck.tries = 0;
+}
 
 const FREEZE_NEAR = 80;    // metros alrededor de Link que se congelan con la pausa suave
 
@@ -427,6 +460,7 @@ function softPause(): Pause | null {
   return {
     soft: true,
     sweep,
+    actors: () => [...held.values()],
     release() {
       for (const a of held.values()) {
         try { actors.freeze(a, false); } catch { /* ya no existe */ }
@@ -479,10 +513,17 @@ function holdWorld(s: PhotoMode) {
   }
 }
 
-function releaseHold(s: PhotoMode) {
+function releaseRate() {
+  const link = linkActor();
+  if (link && has("actors.clearAnimRate")) {
+    try { actors.clearAnimRate(link); } catch { /* ya se soltó */ }
+  }
+}
+
+function releaseHold(s: PhotoMode, keepRate = false) {
   s.guard?.release();
   s.guard = null;
-  const link = linkActor();
+  const link = keepRate ? null : linkActor();
   if (link && has("actors.clearAnimRate")) {
     try { actors.clearAnimRate(link); } catch { /* ya se soltó */ }
   }
@@ -571,9 +612,13 @@ function leave(s: PhotoMode) {
   s.help?.unmount();
   for (const h of s.held.reverse())
     h[Symbol.dispose]();
+  const left = [...(s.pause?.actors?.() ?? []), ...(s.guard?.actors?.() ?? [])];
   releaseHold(s);
   liveMode = false;
   s.pause?.release();
+  stuck.frozen.push(...left);   // si el juego no lo tomó con la pausa puesta, se reintenta ya en "play"
+  stuck.rate = true;
+  stuck.tries = 240;
   s.hud?.release();
   releaseLook();
   for (const [k, a] of s.hidden)
@@ -917,6 +962,8 @@ update.on((f) => {
       rebinds.get(id)!();
     stale.clear();
   }
+  if (!on)
+    retryStuck();
   if (restore.size && !on) {   // al salir: mostrar otra vez a los que ocultamos, en cuanto el juego vuelve a "play"
     for (const [k, a] of restore) {
       let ok = false;
@@ -989,7 +1036,8 @@ update.on((f) => {
     s.menuDead.unmount();
     s.menuDead = null;
   }
-  const live = !!s.menu && editingScene() && settings.get("pause_world") !== false && settings.get("collide") !== true;
+  const live = !!s.menu && editingScene() && settings.get("pause_world") !== false && settings.get("collide") !== true
+    && settings.get("live_edit") !== false;
   if (live !== s.live && s.pulse === 0) {
     s.live = live;
     liveMode = live;
@@ -998,6 +1046,7 @@ update.on((f) => {
     } else if (!live && s.pause?.soft && has("game.pause")) {
       try {
         const hard = game.pause();   // pausar desde "play" no deja correr nada: primero la total, luego se suelta la suave
+        releaseRate();
         s.pause.release();
         s.pause = hard;
       } catch (err) {
@@ -1024,7 +1073,7 @@ update.on((f) => {
       if (applyActors(s) === 0 && s.pulse > 3)
         s.pulse = 3;
     } else if (s.pulse === 0) {
-      releaseHold(s);
+      releaseHold(s, liveMode);   // en vivo Link sigue quieto (velocidad 0) mientras editas la escena
       if (settings.get("pause_world") !== false)
         s.pause = tryPause();
     }

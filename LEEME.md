@@ -1,4 +1,4 @@
-# Alek's Photo Mode para Longshot (Zelda: Ocarina of Time) v0.5.4
+# Alek's Photo Mode para Longshot (Zelda: Ocarina of Time) v0.5.5
 
 Pausa el juego y te da una cámara libre con un **menú de opciones con pestañas**, como el de Longshot: filtros,
 lente, profundidad de campo con apertura f/, ambiente, marcos (también tus PNG), logos, formatos de cine, cuadrículas,

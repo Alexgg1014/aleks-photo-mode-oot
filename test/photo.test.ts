@@ -195,6 +195,20 @@ export default {
     await game.frames(2);
     assert.ok(view(game).position.y > y2 + 0.5, "el botón nuevo sube la cámara");
   },
+  "Con la edición suave quitada, la pestaña Escena deja el mundo pausado del todo": async (game, assert) => {
+    await enter(game);
+    game.setSetting("live_edit", false);
+    await tap(game, "y");
+    await settle(game);
+    game.ui.change(game.ui.findAll({ kind: "Tabs" })[0]!.id, 3);
+    await game.frames(30);
+    assert.equal(game.paused, true, "pausa total con Escena abierta");
+    game.setSetting("live_edit", true);
+    await game.frames(40);
+    await tap(game, "y");   // cierra el menú
+    await game.frames(20);
+    assert.equal(game.paused, true, "al cerrar el menú vuelve la pausa total");
+  },
   "Restablecer pone el botón del control de fábrica": async (game, assert) => {
     await enter(game);
     await openTab(game, 5);
