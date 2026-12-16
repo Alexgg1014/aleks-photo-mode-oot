@@ -1056,7 +1056,7 @@ update.on((f) => {
     const b = pd.buttons;
     const inv = settings.get("invert_y") === true ? -1 : 1;
     const rx = dead(pd.right.x), ry = dead(pd.right.y) * inv;
-    const go = ((b.zr ? 1 : 0) - (b.zl ? 1 : 0)) * get("speed") * dt;
+    const go = ((chordHeld("cam_up", "zr") ? 1 : 0) - (chordHeld("cam_down", "zl") ? 1 : 0)) * get("speed") * dt;
     if (s.orbit) {
       s.yaw -= rx * TURN * dt;
       s.pitch = Math.max(-1.5, Math.min(1.5, s.pitch + ry * TURN * dt));
@@ -1076,13 +1076,14 @@ update.on((f) => {
     const b = pd.buttons;
     const inv = settings.get("invert_y") === true ? -1 : 1;
     const lx = dead(pd.left.x), ly = dead(pd.left.y), rx = dead(pd.right.x), ry = dead(pd.right.y) * inv;
-    const speed = get("speed") * (b.r ? 4 : 1) * (b.l ? 0.25 : 1);
+    const up = (chordHeld("cam_up", "zr") ? 1 : 0) - (chordHeld("cam_down", "zl") ? 1 : 0);
+    const speed = get("speed") * (chordHeld("cam_fast", "r") ? 4 : 1) * (chordHeld("cam_slow", "l") ? 0.25 : 1);
     const max = get("max_distance");
     if (s.orbit) {
       s.yaw -= (rx + lx * 0.6) * TURN * dt;
       s.pitch = Math.max(-1.5, Math.min(1.5, s.pitch + ry * TURN * dt));
       s.orbit.dist = Math.max(0.5, Math.min(max, s.orbit.dist - ly * speed * dt));
-      s.orbit.pivot.y += ((b.zr ? 1 : 0) - (b.zl ? 1 : 0)) * speed * dt;
+      s.orbit.pivot.y += up * speed * dt;
       const fw = lookFrom({ x: 0, y: 0, z: 0 }, s.yaw, s.pitch);
       s.eye = { x: s.orbit.pivot.x - fw.x * s.orbit.dist, y: s.orbit.pivot.y - fw.y * s.orbit.dist,
         z: s.orbit.pivot.z - fw.z * s.orbit.dist };
@@ -1092,7 +1093,7 @@ update.on((f) => {
       const fx_ = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
       s.eye.x += (fx_ * ly - fz * lx) * speed * dt;
       s.eye.z += (fz * ly + fx_ * lx) * speed * dt;
-      s.eye.y += ((b.zr ? 1 : 0) - (b.zl ? 1 : 0)) * speed * dt;
+      s.eye.y += up * speed * dt;
       // No más lejos de Link que la distancia máxima
       const ox = s.eye.x - s.anchor.x, oy = s.eye.y - s.anchor.y, oz = s.eye.z - s.anchor.z;
       const d = Math.hypot(ox, oy, oz);
@@ -1101,10 +1102,12 @@ update.on((f) => {
         s.eye = { x: s.anchor.x + ox * c, y: s.anchor.y + oy * c, z: s.anchor.z + oz * c };
       }
     }
-    if ((b.dpadUp || b.dpadDown) && !b.rs)   // con R3 es la combinación de salir: no mover el zoom
-      s.view.setFov(s.fov = Math.max(5, Math.min(140, s.fov + (b.dpadUp ? -ZOOM : ZOOM) * dt)));
-    if ((b.dpadLeft || b.dpadRight) && has("camera.override.roll"))
-      s.view.setRoll(s.roll = Math.max(-180, Math.min(180, s.roll + (b.dpadRight ? ROLL : -ROLL) * dt)));
+    const zin = chordHeld("zoom_in", "dpadUp"), zout = chordHeld("zoom_out", "dpadDown");
+    if ((zin || zout) && !b.rs)   // con R3 es la combinación de salir: no mover el zoom
+      s.view.setFov(s.fov = Math.max(5, Math.min(140, s.fov + (zin && !zout ? -ZOOM : zout && !zin ? ZOOM : 0) * dt)));
+    const rl = chordHeld("roll_left", "dpadLeft"), rr = chordHeld("roll_right", "dpadRight");
+    if ((rl || rr) && has("camera.override.roll"))
+      s.view.setRoll(s.roll = Math.max(-180, Math.min(180, s.roll + (rr && !rl ? ROLL : rl && !rr ? -ROLL : 0) * dt)));
   }
   collide(s);
   s.view.setPosition(s.eye);

@@ -1,4 +1,4 @@
-# Alek's Photo Mode para Longshot (Zelda: Ocarina of Time) v0.5.3
+# Alek's Photo Mode para Longshot (Zelda: Ocarina of Time) v0.5.4
 
 Pausa el juego y te da una cámara libre con un **menú de opciones con pestañas**, como el de Longshot: filtros,
 lente, profundidad de campo con apertura f/, ambiente, marcos (también tus PNG), logos, formatos de cine, cuadrículas,
@@ -16,7 +16,7 @@ actores (la cara de Link) y dibujar en el mundo (los marcos PNG y el logo).
 
 ## Botones
 
-Todos se cambian en el menú, pestaña **Ajustes**: cada acción tiene una fila para la tecla y otra para el botón del control (un solo botón; con "Restablecer" regresa el de fábrica, también las combinaciones). F1 → Mods solo cambia teclas. La ayuda en pantalla muestra el icono de tu
+Todos se cambian en el menú, pestaña **Ajustes**: cada acción tiene una fila para la tecla y otra para el botón del control (un solo botón; con "Restablecer" regresa el de fábrica, también las combinaciones). F1 → Mods solo cambia teclas (ahí el juego no tiene botones del control): para esos usa Ajustes del menú. También se cambian subir, bajar, más rápido, más lento, zoom e inclinación (Ajustes → Control de la cámara). La ayuda en pantalla muestra el icono de tu
 control (DualSense, Xbox o Switch) o la tecla.
 
 | Qué | DualSense | Xbox | Switch | Teclado |

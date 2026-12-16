@@ -172,6 +172,29 @@ export default {
     await settle(game);
     assert.ok(/Pose de Link/.test(seen()) && !/Partes de Link/.test(seen()), "Pose: " + seen().slice(0, 300));
   },
+  "Subir la cámara es un botón que se puede cambiar": async (game, assert) => {
+    await enter(game);
+    const y0 = view(game).position.y;
+    game.input.setPad({ buttons: { zr: true } });
+    await game.frames(20);
+    game.input.setPad({ buttons: { zr: false } });
+    await game.frames(2);
+    const y1 = view(game).position.y;
+    assert.ok(y1 > y0 + 0.5, `ZR sube la cámara (${y0} -> ${y1})`);
+    game.setSetting("cam_up", { key: null, pad: "minus" });
+    await game.frames(2);
+    game.input.setPad({ buttons: { zr: true } });
+    await game.frames(20);
+    game.input.setPad({ buttons: { zr: false } });
+    await game.frames(2);
+    const y2 = view(game).position.y;
+    assert.ok(Math.abs(y2 - y1) < 0.05, `con otro botón, ZR ya no sube (${y1} -> ${y2})`);
+    game.input.setPad({ buttons: { minus: true } });
+    await game.frames(20);
+    game.input.setPad({ buttons: { minus: false } });
+    await game.frames(2);
+    assert.ok(view(game).position.y > y2 + 0.5, "el botón nuevo sube la cámara");
+  },
   "Restablecer pone el botón del control de fábrica": async (game, assert) => {
     await enter(game);
     await openTab(game, 5);

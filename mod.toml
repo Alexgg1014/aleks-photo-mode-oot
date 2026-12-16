@@ -5,7 +5,7 @@
 id = "alexgg1014/photo-mode"
 name = "Alek's Photo Mode"
 author = "Alexgg1014"
-version = "0.5.3"
+version = "0.5.4"
 license = "GPL-3.0-or-later"
 api = "0.1"
 runtime = "js"
@@ -608,3 +608,62 @@ type = "toggle"
 label = "Keep the game's HUD in the photo"
 store = "run"
 default = false
+
+# =====================================================================================================================
+# Cámara: botones del control para moverla (el teclado sigue con sus teclas de siempre)
+
+[[settings]]
+id = "cam_up"
+type = "keybind"
+label = "Camera up"
+pad = "zr"
+help = "Hold to fly up. R2 (DualSense), RT (Xbox), ZR (Switch). The keyboard keeps F."
+
+[[settings]]
+id = "cam_down"
+type = "keybind"
+label = "Camera down"
+pad = "zl"
+help = "Hold to fly down. L2 (DualSense), LT (Xbox), ZL (Switch). The keyboard keeps Z."
+
+[[settings]]
+id = "cam_fast"
+type = "keybind"
+label = "Camera faster (hold)"
+pad = "r"
+help = "Hold to move the camera 4 times faster. R1 (DualSense), RB (Xbox), R (Switch)."
+
+[[settings]]
+id = "cam_slow"
+type = "keybind"
+label = "Camera slower (hold)"
+pad = "l"
+help = "Hold to move the camera 4 times slower, for fine framing. L1 (DualSense), LB (Xbox), L (Switch)."
+
+[[settings]]
+id = "zoom_in"
+type = "keybind"
+label = "Zoom in"
+pad = "dpadup"
+help = "Hold to zoom in. D-pad Up. The keyboard keeps 2."
+
+[[settings]]
+id = "zoom_out"
+type = "keybind"
+label = "Zoom out"
+pad = "dpaddown"
+help = "Hold to zoom out. D-pad Down. The keyboard keeps 4."
+
+[[settings]]
+id = "roll_left"
+type = "keybind"
+label = "Roll left"
+pad = "dpadleft"
+help = "Hold to tilt the camera left. D-pad Left. The keyboard keeps 1."
+
+[[settings]]
+id = "roll_right"
+type = "keybind"
+label = "Roll right"
+pad = "dpadright"
+help = "Hold to tilt the camera right. D-pad Right. The keyboard keeps 3."

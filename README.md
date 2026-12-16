@@ -27,9 +27,14 @@ accept the permissions in F1 → Mods.
 | Zoom / roll | D-pad | D-pad | D-pad | 2, 4 / 1, 3 |
 
 Every button can be rebound in the menu → Settings tab: each action has a keyboard row and a controller row (a single
-button; Reset puts the default back, combos included). F1 → Mods only rebinds keys. With the menu open, the right stick and R2 / L2 still
+button; Reset puts the default back, combos included). F1 → Mods only rebinds keys (the game's own list has no controller buttons): use the menu's Settings tab for those. With the menu open, the right stick and R2 / L2 still
 move the camera, and Triangle (or the menu's "Hide interface" button) tucks the menu away so you can see the whole shot;
 Triangle again brings it back.
+
+## What's new in 0.5.4
+
+- **Camera controls can be rebound** (Settings → Camera controls): up, down, faster, slower, zoom in / out and roll left /
+  right, each with its own controller button and a Reset. The keyboard keeps WASD, F / Z, 2 / 4 and 1 / 3.
 
 ## What's new in 0.5.3
 

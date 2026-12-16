@@ -6,7 +6,7 @@
 import { Box, Text, Window, mount, settingSpec, styles, useGame, useSetting, useState } from "longshot/ui";
 import { Button, Checkbox, Choice, Keybind, Note, Page, PageBody, Section, Slider, Tabs, TextInput } from "longshot/ui/kit";
 import { english, tr } from "./lang.ts";
-import { LOOK_DEFAULTS, PAD_DEFAULTS } from "./defaults.ts";
+import { LOOK_DEFAULTS, PAD_DEFAULTS, PAD_ONLY } from "./defaults.ts";
 import settings from "longshot/settings";
 import { pretty } from "./overlay.ts";
 import { padChord } from "./hud.tsx";
@@ -118,10 +118,12 @@ function Row(props: { id: string; en: boolean }) {
       return (
         <Box style={s.bind}>
           <Text style={s.bindName}>{label}</Text>
-          <Line label={tr("Teclado")}>
-            <Keybind help={help} value={kept && kept.key ? kept.key : ""} focusKey={`key:${props.id}`}
-              onChange={(k: string) => set({ key: k === "" ? null : k, pad: kept ? kept.pad : null })} />
-          </Line>
+          {PAD_ONLY.has(props.id) ? null : (
+            <Line label={tr("Teclado")}>
+              <Keybind help={help} value={kept && kept.key ? kept.key : ""} focusKey={`key:${props.id}`}
+                onChange={(k: string) => set({ key: k === "" ? null : k, pad: kept ? kept.pad : null })} />
+            </Line>
+          )}
           <Line label={tr("Control")}>
             <Box style={s.slotButtons}>
               <Button style={s.padButton} variant="secondary" focusKey={`pad:${props.id}`}
@@ -355,6 +357,10 @@ function Menu(props: { ctx: MenuCtx }) {
             {rows(["photo", "shot", "menu", "exit", "hide_ui", "hide_link", "next_filter", "dof_toggle", "compare", "hud_toggle"])}
             <Note tone="muted" small>{tr("Cada acción tiene su tecla y su botón del control; desde aquí el botón es uno solo (las combinaciones de fábrica, como Cruceta ↓ + R3, regresan al borrar). Los iconos de la ayuda cambian solos.")}</Note>
             <Note tone="muted" small>{tr("Con el menú abierto: stick derecho mira, R2 / L2 avanzan y retroceden, y Triángulo (ocultar interfaz) esconde el menú para ver la toma; Triángulo otra vez lo regresa.")}</Note>
+          </Section>
+          <Section title={tr("Control de la cámara")} collapsible={false}>
+            {rows(["cam_up", "cam_down", "cam_fast", "cam_slow", "zoom_in", "zoom_out", "roll_left", "roll_right"])}
+            <Note tone="muted" small>{tr("Solo el botón del control: el teclado usa WASD, F / Z, 2 / 4 y 1 / 3 como siempre.")}</Note>
           </Section>
           <Button variant="secondary" onPress={() => { resetLook(); ctx.resetBody(); ctx.resetCamera(); }}>{tr("Restablecer todos los ajustes")}</Button>
           <Button variant="secondary" onPress={ctx.leave}>{tr("Salir del modo foto")}</Button>
