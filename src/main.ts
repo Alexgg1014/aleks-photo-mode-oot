@@ -24,7 +24,7 @@ import { hideGameHud, notify, project } from "longshot/ui";
 import { FILTERS, padChord, showHelp } from "./hud.tsx";
 import { cancelCapture, capture, captureLive, startCapture, stepCapture } from "./capture.ts";
 import { editingScene, openMenu } from "./menu.tsx";
-import { POSES, applyLook, applyPreset, boneNames, poseNow, linkActor, partNames, releaseLook, resetLook as resetBody, setTurn, turnOf, want, wantsAnything } from "./link.ts";
+import { POSES, applyLook, applyPreset, boneNames, poseNow, linkActor, partNames, releaseLook, resetLook as resetBody, retryLook, setTurn, turnOf, want, wantsAnything } from "./link.ts";
 import type { Turn } from "./link.ts";
 import { tr } from "./lang.ts";
 import { loaded, placeOverlays, preloadOverlays, screenVirtual, syncOverlays } from "./overlay.ts";
@@ -40,6 +40,9 @@ const QUIET = 10;          // cuadros sin hacer caso a los botones al entrar o a
 const MESSAGE = 240;
 const PULSE = 8;           // cuadros que se suelta la pausa para escribir lo de Link y los actores (con el mundo detenido)
 const CAPTURE_FRAMES = 600;  // cuadros que se espera un botón al elegirlo en el menú (10 s)
+// Link casi detenido mientras se escribe. Nunca menos de 0.1: esas velocidades el juego no las corrige solo, y Longshot
+// (hasta la nightly 1840, #3667) pierde la devolución si se pausa en el mismo cuadro: Link se quedaba sin moverse.
+const LINK_SLOW = 0.12;
 const SETTLE = 12;         // cuadros sin cambios (un slider que se arrastra) antes de soltar la pausa para escribir
 
 const ASPECTS = [0, 2.39, 16 / 9, 4 / 3, 1, 4 / 5, 9 / 16, 1.85, 3 / 2];
@@ -389,7 +392,7 @@ function applyFace() {
 }
 
 /** La pausa del mundo: la del juego, o la "suave" (ver softPause). */
-type Pause = { release(): void; soft?: boolean; sweep?(): void; actors?(): Actor[] };
+type Pause = { release(): void; soft?: boolean; sweep?(): void };
 
 /** Lo que no se pudo devolver al soltar la pausa (un actor congelado, la velocidad de Link): la escritura solo vale en
  *  "play", y con el juego en pausa se queda sin tomar. Se reintenta después de salir hasta que el juego la toma. */
@@ -460,10 +463,12 @@ function softPause(): Pause | null {
   return {
     soft: true,
     sweep,
-    actors: () => [...held.values()],
     release() {
       for (const a of held.values()) {
-        try { actors.freeze(a, false); } catch { /* ya no existe */ }
+        try {
+          if (!actors.freeze(a, false))
+            stuck.frozen.push(a);   // fuera de "play" no lo toma: se reintenta al salir
+        } catch { /* ya no existe */ }
       }
       held.clear();
     },
@@ -501,7 +506,7 @@ function refreshActors(s: PhotoMode, settle = 0) {
 }
 
 /** Mientras la pausa del juego está suelta, el mundo no se mueve: los actores cercanos se congelan (la pausa suave) y
- *  Link se queda en su cuadro (velocidad de su cuerpo 0). Solo el cielo, el agua y las partículas llegan a moverse. */
+ *  Link va casi detenido (LINK_SLOW). Solo el cielo, el agua y las partículas llegan a moverse. */
 function holdWorld(s: PhotoMode) {
   boneNames();   // con el juego corriendo, la búsqueda del esqueleto de Link termina
   if (!s.guard)
@@ -509,7 +514,7 @@ function holdWorld(s: PhotoMode) {
   s.guard?.sweep?.();
   const link = linkActor();
   if (link && has("actors.setAnimRate")) {
-    try { actors.setAnimRate(link, actors.animSlots.body, 0); } catch { /* sin eso, Link se mueve un poco */ }
+    try { actors.setAnimRate(link, actors.animSlots.body, LINK_SLOW); } catch { /* sin eso, Link se mueve un poco */ }
   }
 }
 
@@ -612,12 +617,10 @@ function leave(s: PhotoMode) {
   s.help?.unmount();
   for (const h of s.held.reverse())
     h[Symbol.dispose]();
-  const left = [...(s.pause?.actors?.() ?? []), ...(s.guard?.actors?.() ?? [])];
   releaseHold(s);
   liveMode = false;
   s.pause?.release();
-  stuck.frozen.push(...left);   // si el juego no lo tomó con la pausa puesta, se reintenta ya en "play"
-  stuck.rate = true;
+  stuck.rate = true;             // y lo que no se tomó con la pausa puesta, se reintenta ya en "play"
   stuck.tries = 240;
   s.hud?.release();
   releaseLook();
@@ -962,8 +965,10 @@ update.on((f) => {
       rebinds.get(id)!();
     stale.clear();
   }
-  if (!on)
+  if (!on) {
     retryStuck();
+    retryLook();
+  }
   if (restore.size && !on) {   // al salir: mostrar otra vez a los que ocultamos, en cuanto el juego vuelve a "play"
     for (const [k, a] of restore) {
       let ok = false;
@@ -1043,12 +1048,15 @@ update.on((f) => {
     liveMode = live;
     if (live && s.pause && !s.pause.soft) {
       s.dirty = Math.max(s.dirty, 1);   // una sola vez al abrir Escena: se suelta la pausa del juego y queda la suave
-    } else if (!live && s.pause?.soft && has("game.pause")) {
+    } else if (!live) {
+      releaseRate();   // también si se quitó "Congelar el mundo": Link no se queda lento
+    }
+    if (!live && s.pause?.soft && settings.get("collide") !== true && has("game.pause")) {   // con colisión sigue la suave
       try {
-        const hard = game.pause();   // pausar desde "play" no deja correr nada: primero la total, luego se suelta la suave
-        releaseRate();
+        // En el mismo cuadro: no corre nada entre soltar y pausar, y con la pausa ya puesta nadie se descongelaría.
         s.pause.release();
-        s.pause = hard;
+        s.pause = null;
+        s.pause = game.pause();
       } catch (err) {
         log.info("photo mode: no se pudo volver a la pausa total:", String(err));
       }
@@ -1073,7 +1081,7 @@ update.on((f) => {
       if (applyActors(s) === 0 && s.pulse > 3)
         s.pulse = 3;
     } else if (s.pulse === 0) {
-      releaseHold(s, liveMode);   // en vivo Link sigue quieto (velocidad 0) mientras editas la escena
+      releaseHold(s, liveMode);   // en vivo Link sigue casi detenido mientras editas la escena
       if (settings.get("pause_world") !== false)
         s.pause = tryPause();
     }

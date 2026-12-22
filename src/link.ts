@@ -138,21 +138,33 @@ export function applyLook(): number {
   return pending;
 }
 
-/** Al salir: todo lo escondido se muestra y los huesos vuelven a ser los del juego. */
+let owed = 0;   // cuadros que quedan para devolver lo que no se tomó al salir
+
+/** Al salir: todo lo escondido se muestra y los huesos vuelven a ser los del juego. Lo que el juego no toma todavía
+ *  (la pausa se acaba de soltar) sigue anotado y lo devuelve `retryLook`. */
 export function releaseLook() {
+  owed = 600;
+  retryLook();
+}
+
+export function retryLook() {
+  if (owed <= 0)
+    return;
+  owed--;
   const link = linkActor();
-  if (link) {
-    try {
-      for (const name of hiding)
-        actors.setMaterialVisible(link, name, true);
-      if (posed)
-        actors.clearPose(link);
-    } catch {
-      // el juego lo suelta solo cuando el mod se detiene
-    }
+  if (!link)
+    return;
+  try {
+    for (const name of [...hiding])
+      if (actors.setMaterialVisible(link, name, true))
+        hiding.delete(name);
+    if (posed && actors.clearPose(link))
+      posed = false;
+  } catch {
+    owed = 0;   // el juego lo suelta solo cuando el mod se detiene
   }
-  hiding.clear();
-  posed = false;
+  if (!hiding.size && !posed)
+    owed = 0;
 }
 
 /** El menú: "Reiniciar pose y partes". */

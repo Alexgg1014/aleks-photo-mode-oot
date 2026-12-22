@@ -400,4 +400,91 @@ export default {
     assert.equal(game.paused, false, "ya salió del modo");
     assert.ok(!after || Math.abs(after.yaw) < 1, `al salir el hueso vuelve a la del juego (${JSON.stringify(after)})`);
   },
+  "Link nunca se queda a velocidad 0 (el juego no la corrige y se queda sin moverse), y al salir vuelve a la suya": async (game, assert) => {
+    // Longshot hasta la nightly 1840 pierde la devolución si se pausa en el mismo cuadro (#3667); el juego solo repone solo
+    // las velocidades de 0.1 o más, así que el mod nunca debe pedir menos.
+    for (const soft of [false, true]) {
+      if (!soft)
+        await enter(game);
+      else {
+        await key(game, "F6");
+        await game.frames(12);
+      }
+      game.setSetting("live_edit", soft);
+      await tap(game, "y");
+      await settle(game);
+      game.ui.change(game.ui.findAll({ kind: "Tabs" })[0]!.id, 3);
+      let least = 1, slowed = 0;
+      for (let i = 0; i < 90; i++) {
+        if (i === 30 || i === 60)
+          game.setSetting("link_hidden", i === 30);
+        await game.frames(1);
+        const rate = game.animation("Player").slots[0]!.rate;
+        least = Math.min(least, rate);
+        if (rate < 1)
+          slowed++;
+      }
+      assert.ok(slowed > 0, `suave ${soft}: Link va casi detenido mientras se escribe`);
+      assert.ok(least >= 0.1, `suave ${soft}: velocidad mínima ${least}`);
+      await tap(game, "y");
+      await game.frames(40);
+      await key(game, "F6");
+      await game.frames(30);
+      assert.equal(game.camera.view?.overridden, false, `suave ${soft}: ya salió`);
+      assert.equal(game.animation("Player").slots[0]!.rate, 1, `suave ${soft}: velocidad de Link al salir`);
+    }
+  },
+  "Al salir nadie queda congelado, con la edición suave y con la pausa total": async (game, assert) => {
+    game.setActor("vecino", { type: "NpcCommon", position: { x: 2, y: 0, z: 2 } });
+    for (const soft of [false, true]) {
+      if (!soft)
+        await enter(game);
+      else {
+        await key(game, "F6");
+        await game.frames(12);
+      }
+      game.setSetting("live_edit", soft);
+      await tap(game, "y");
+      await settle(game);
+      game.ui.change(game.ui.findAll({ kind: "Tabs" })[0]!.id, 3);
+      await game.frames(40);
+      game.setSetting("link_hidden", !soft);
+      await game.frames(40);
+      await tap(game, "y");
+      await game.frames(40);
+      assert.equal(game.paused, true, `suave ${soft}: pausa total al cerrar el menú`);
+      await key(game, "F6");
+      await game.frames(60);
+      assert.equal(game.camera.view?.overridden, false, `suave ${soft}: ya salió`);
+      assert.equal(game.bones("vecino").held, false, `suave ${soft}: el vecino sigue congelado`);
+    }
+  },
+  "De fábrica la pestaña Escena deja el mundo pausado, y solo lo suelta un momento por cambio": async (game, assert) => {
+    await enter(game);
+    await openTab(game, 3);
+    await game.frames(30);
+    let free = 0;
+    for (let i = 0; i < 60; i++) {
+      await game.frames(1);
+      if (!game.paused) free++;
+    }
+    assert.equal(free, 0, "sin cambios no corre ningún cuadro");
+    game.setSetting("link_hidden", true);
+    for (let i = 0; i < 60; i++) {
+      await game.frames(1);
+      if (!game.paused) free++;
+    }
+    assert.ok(free > 0 && free <= 9, `un cambio suelta pocos cuadros (${free})`);
+  },
+  "Quitar 'Congelar el mundo' con la vista en vivo le devuelve su velocidad a Link": async (game, assert) => {
+    await enter(game);
+    game.setSetting("live_edit", true);
+    await openTab(game, 3);
+    await game.frames(40);
+    assert.ok(game.animation("Player").slots[0]!.rate < 1, "en vivo Link va casi detenido");
+    game.setSetting("pause_world", false);
+    await game.frames(20);
+    assert.equal(game.paused, false);
+    assert.equal(game.animation("Player").slots[0]!.rate, 1, "Link vuelve a su velocidad");
+  },
 } satisfies Tests;
